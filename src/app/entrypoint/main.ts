@@ -1,10 +1,10 @@
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import App from './App.vue'
-import { i18n } from './app/i18n'
-import { router } from './app/router'
+import { i18n } from '../i18n/index.ts'
+import { router } from '../router/index.ts'
 import 'element-plus/theme-chalk/base.css'
-import './app/styles/main.css'
+import '../styles/main.css'
 
 const app = createApp(App)
 
