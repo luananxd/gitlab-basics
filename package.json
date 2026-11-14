@@ -26,7 +26,9 @@
   "dependencies": {
     "element-plus": "^2.14.8",
     "pinia": "^3.0.4",
-    "vue": "^3.5.32"
+    "vue": "^3.5.32",
+    "vue-i18n": "^11.4.20",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
     "@types/node": "^24.15.0",

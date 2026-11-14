@@ -1,0 +1,66 @@
+:root {
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+  --color-background: #faf8ff;
+  --color-surface: #ffffff;
+  --color-surface-container: #f0edf6;
+  --color-surface-container-low: #f5f2fa;
+  --color-primary: #6750a4;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #e9ddff;
+  --color-on-primary-container: #30204f;
+  --color-secondary-container: #e5e9db;
+  --color-on-secondary-container: #414b32;
+  --color-on-surface: #24212b;
+  --color-on-surface-variant: #625d6b;
+  --color-outline: #797280;
+  --color-outline-variant: #dfd9e6;
+  --el-color-primary: var(--color-primary);
+  --el-color-primary-light-3: #9480c1;
+  --el-color-primary-light-5: #b4a5d4;
+  --el-color-primary-light-7: #d2c8e7;
+  --el-color-primary-light-8: #e2daf0;
+  --el-color-primary-light-9: #f1edf8;
+  --el-color-primary-dark-2: #514082;
+  --el-text-color-primary: var(--color-on-surface);
+  --el-text-color-regular: var(--color-on-surface-variant);
+  --el-border-color: var(--color-outline-variant);
+  --el-border-radius-base: 16px;
+  --el-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--color-background);
+  color: var(--color-on-surface);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 4px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 5px;
+}
+
+::selection {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
