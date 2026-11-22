@@ -76,7 +76,7 @@ const CONTACT_LINKS = [
   margin-inline: auto;
 }
 
-@media (width < 1280px) {
+@media (--tablet) {
   .main-layout {
     --container-max-width: 1080px;
   }
@@ -87,7 +87,7 @@ const CONTACT_LINKS = [
   }
 }
 
-@media (width < 1024px) {
+@media (--mobile) {
   .main-layout {
     --container-max-width: 920px;
   }
@@ -119,13 +119,13 @@ const CONTACT_LINKS = [
   margin-inline: auto;
 }
 
-@media (width < 1280px) {
+@media (--tablet) {
   .header {
     padding-inline: var(--space-80);
   }
 }
 
-@media (width < 1024px) {
+@media (--mobile) {
   .header {
     min-height: auto;
     padding-block: var(--space-16);
@@ -165,13 +165,13 @@ const CONTACT_LINKS = [
   color: var(--color-primary-100);
 }
 
-@media (width < 1280px) {
+@media (--tablet) {
   .footer {
     padding-inline: var(--space-80);
   }
 }
 
-@media (width < 1024px) {
+@media (--mobile) {
   .footer {
     padding-block: var(--space-16);
     padding-inline: var(--space-20);

@@ -48,7 +48,7 @@
   --font-big-line: 1.5rem;
 }
 
-@media (width < 1024px) {
+@media (--mobile) {
   :root {
     --font-h1-size: 1.5rem;
     --font-h1-line: 2rem;
