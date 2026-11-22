@@ -1,3 +1,9 @@
+<script setup lang="ts">
+import MainLayout from '@components/layouts/MainLayout.vue';
+</script>
+
 <template>
-  <div>Hello World</div>
+  <MainLayout>
+    <div>Hello World</div>
+  </MainLayout>
 </template>
