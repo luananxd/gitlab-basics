@@ -1,0 +1,152 @@
+<script setup lang="ts">
+import { h } from 'vue'
+import { ElOption, ElSelect } from 'element-plus'
+import 'element-plus/es/components/select/style/css'
+
+import BaseIcon from './BaseIcon.vue'
+
+defineOptions({ inheritAttrs: false })
+
+withDefaults(defineProps<{
+  options: readonly {
+    value: string | number
+    label: string
+    disabled?: boolean
+  }[]
+  variant?: 'colored' | 'monochrome'
+  placeholder?: string
+  showIcon?: boolean
+  showTrigger?: boolean
+  popperClass?: string
+}>(), {
+  variant: 'colored',
+  placeholder: 'Placeholder',
+  showIcon: true,
+  showTrigger: true,
+  popperClass: '',
+})
+
+const model = defineModel<string | number>()
+
+const triggerIcon = () => h(BaseIcon, { name: 'dropdown-trigger' })
+</script>
+
+<template>
+  <ElSelect
+    v-bind="$attrs"
+    v-model="model"
+    class="base-select"
+    :class="`base-select--${variant}`"
+    :placeholder="placeholder"
+    :suffix-icon="showTrigger ? triggerIcon : ''"
+    :popper-class="`base-select__popper ${popperClass}`"
+    :multiple="false"
+  >
+    <template v-if="showIcon" #prefix>
+      <BaseIcon name="globe" class="base-select__icon" />
+    </template>
+
+    <ElOption
+      v-for="option in options"
+      :key="option.value"
+      :value="option.value"
+      :label="option.label"
+      :disabled="option.disabled"
+    />
+  </ElSelect>
+</template>
+
+<style scoped>
+.base-select {
+  --select-background: var(--color-surface-secondary-100);
+  --select-border: var(--color-primary-100);
+  --select-text: var(--color-text-main-100);
+  --select-placeholder: var(--color-text-secondary-100);
+  --el-color-primary: var(--color-primary-100);
+  --el-font-family: inherit;
+
+  width: 197px;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.base-select--monochrome {
+  --select-background: var(--color-surface-main-20);
+  --select-border: var(--color-surface-main-100);
+  --select-text: var(--color-text-alt-100);
+  --select-placeholder: var(--color-text-alt-50);
+}
+
+.base-select :deep(.el-select__wrapper) {
+  min-height: 50px;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-bottom: 2px solid var(--select-border);
+  border-radius: var(--rounding-base) var(--rounding-base) 0 0;
+  background-color: var(--select-background);
+  box-shadow: none;
+  color: var(--select-text);
+  font-size: var(--font-base-size);
+  font-weight: 400;
+  line-height: var(--font-base-line);
+}
+
+.base-select :deep(.el-select__wrapper.is-focused) {
+  outline: 2px solid var(--select-border);
+  outline-offset: 2px;
+}
+
+.base-select :deep(.el-select__wrapper.is-disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.base-select :deep(.el-select__selected-item),
+.base-select :deep(.el-select__input) {
+  color: var(--select-text);
+  font: inherit;
+}
+
+.base-select :deep(.el-select__placeholder.is-transparent) {
+  color: var(--select-placeholder);
+}
+
+.base-select :deep(.el-select__prefix),
+.base-select :deep(.el-select__suffix) {
+  flex: none;
+  gap: var(--space-12);
+  color: var(--select-text);
+}
+
+.base-select :deep(.el-select__caret) {
+  width: var(--space-32);
+  height: var(--space-32);
+  color: var(--select-text);
+}
+
+.base-select :deep(.el-select__caret .base-icon) {
+  width: var(--space-32);
+  height: var(--space-32);
+}
+
+.base-select__icon {
+  display: block;
+  width: var(--space-32);
+  height: var(--space-32);
+}
+
+.base-select--colored .base-select__icon {
+  color: var(--color-primary-100);
+}
+</style>
+
+<style>
+.base-select__popper.el-popper {
+  --el-color-primary: var(--color-primary-100);
+  --el-fill-color-light: var(--color-surface-secondary-100);
+  --el-text-color-regular: var(--color-text-main-100);
+
+  font-family: 'Roboto', 'Helvetica', sans-serif;
+}
+</style>
