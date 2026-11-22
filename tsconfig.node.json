@@ -1,16 +1,23 @@
 {
-  "include": ["vite.config.ts", "eslint.config.ts"],
   "compilerOptions": {
-    "target": "ES2023",
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
     "lib": ["ES2023"],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
     "types": ["node"],
-    "strict": true,
-    "noEmit": true,
     "skipLibCheck": true,
-    "verbatimModuleSyntax": true,
+
+    /* Bundler mode */
+    "module": "nodenext",
     "allowImportingTsExtensions": true,
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo"
-  }
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts"]
 }
