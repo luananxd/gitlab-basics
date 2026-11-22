@@ -13,6 +13,7 @@
     "vue": "^3.5.44"
   },
   "devDependencies": {
+    "@spiriit/vite-plugin-svg-spritemap": "^7.2.0",
     "@types/node": "^24.19.2",
     "@vitejs/plugin-vue": "^6.0.10",
     "@vue/tsconfig": "^0.9.1",
