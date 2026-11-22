@@ -1,0 +1,14 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-surface-main-100);
+  color: var(--color-text-main-100);
+  font-family: 'Roboto', 'Helvetica', sans-serif;
+  font-size: var(--font-base-size);
+  line-height: var(--font-base-line);
+}
