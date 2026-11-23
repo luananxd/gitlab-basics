@@ -8,6 +8,7 @@ import '@/assets/styles/style.css';
 
 async function bootstrap(): Promise<void> {
   await setLanguage(getLanguage(navigator.languages));
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- ESLint cannot infer Vue SFC imports; vue-tsc checks App.
   createApp(App).use(i18n).mount('#app');
 }
 

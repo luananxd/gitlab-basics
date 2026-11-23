@@ -1,7 +1,7 @@
-import postcssGlobalData from '@csstools/postcss-global-data'
-import autoprefixer from 'autoprefixer'
-import postcssCustomMedia from 'postcss-custom-media'
-import postcssImport from 'postcss-import'
+import postcssGlobalData from '@csstools/postcss-global-data';
+import autoprefixer from 'autoprefixer';
+import postcssCustomMedia from 'postcss-custom-media';
+import postcssImport from 'postcss-import';
 
 export default {
   plugins: [
@@ -12,4 +12,4 @@ export default {
     postcssCustomMedia(),
     autoprefixer(),
   ],
-}
+};

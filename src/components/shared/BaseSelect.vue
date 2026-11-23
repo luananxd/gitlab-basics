@@ -1,34 +1,36 @@
 <script setup lang="ts">
-import { h } from 'vue'
-import { ElOption, ElSelect } from 'element-plus'
-import 'element-plus/es/components/select/style/css'
+import { ElOption, ElSelect } from 'element-plus';
+import { h } from 'vue';
+import 'element-plus/es/components/select/style/css';
 
-import BaseIcon from './BaseIcon.vue'
+import BaseIcon from './BaseIcon.vue';
 
-defineOptions({ inheritAttrs: false })
+defineOptions({ inheritAttrs: false });
 
-withDefaults(defineProps<{
+type Props = {
   options: readonly {
-    value: string | number
-    label: string
-    disabled?: boolean
-  }[]
-  variant?: 'colored' | 'monochrome'
-  placeholder?: string
-  showIcon?: boolean
-  showTrigger?: boolean
-  popperClass?: string
-}>(), {
+    value: string | number;
+    label: string;
+    disabled?: boolean;
+  }[];
+  variant?: 'colored' | 'monochrome';
+  placeholder?: string;
+  showIcon?: boolean;
+  showTrigger?: boolean;
+  popperClass?: string;
+};
+
+const props = withDefaults(defineProps<Props>(), {
   variant: 'colored',
   placeholder: 'Placeholder',
   showIcon: true,
   showTrigger: true,
   popperClass: '',
-})
+});
 
-const model = defineModel<string | number>()
+const model = defineModel<string | number>();
 
-const triggerIcon = () => h(BaseIcon, { name: 'dropdown-trigger' })
+const triggerIcon = () => h(BaseIcon, { name: 'dropdown-trigger' });
 </script>
 
 <template>
@@ -36,21 +38,21 @@ const triggerIcon = () => h(BaseIcon, { name: 'dropdown-trigger' })
     v-bind="$attrs"
     v-model="model"
     class="base-select"
-    :class="`base-select--${variant}`"
-    :placeholder="placeholder"
-    :suffix-icon="showTrigger ? triggerIcon : ''"
-    :popper-class="`base-select__popper ${popperClass}`"
+    :class="`base-select--${props.variant}`"
+    :placeholder="props.placeholder"
+    :suffix-icon="props.showTrigger ? triggerIcon : ''"
+    :popper-class="`base-select__popper ${props.popperClass}`"
     :multiple="false"
     :clearable="false"
     :show-arrow="false"
     :offset="4"
   >
-    <template v-if="showIcon" #prefix>
+    <template v-if="props.showIcon" #prefix>
       <BaseIcon name="globe" class="base-select__icon" />
     </template>
 
     <ElOption
-      v-for="option in options"
+      v-for="option in props.options"
       :key="option.value"
       :value="option.value"
       :label="option.label"

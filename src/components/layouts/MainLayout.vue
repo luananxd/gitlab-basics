@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-const CURRENT_YEAR = new Date().getFullYear()
+const CURRENT_YEAR = new Date().getFullYear();
 
 const CONTACT_LINKS = [
   {
@@ -14,21 +14,14 @@ const CONTACT_LINKS = [
     title: 'LinkedIn',
     href: 'https://www.linkedin.com/in/luananxd',
   },
-]
+];
 </script>
 
 <template>
   <div class="main-layout">
     <header class="header">
       <div class="header__wrapper">
-        <img
-          class="header__logo"
-          src="@images/logo.svg"
-          alt="Weathever"
-          width="115"
-          height="28"
-          loading="lazy"
-        />
+        <img class="header__logo" src="@images/logo.svg" alt="Weathever" width="115" height="28" loading="lazy" />
       </div>
     </header>
 

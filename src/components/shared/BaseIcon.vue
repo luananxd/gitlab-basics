@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { Icons } from '@/types/icons'
+import type { Icons } from '@/types/icons';
 
-defineProps<{
-  name: Icons
-  label?: string
-}>()
+type Props = {
+  name: Icons;
+  label?: string;
+};
+
+const props = defineProps<Props>();
 </script>
 
 <template>
@@ -12,11 +14,11 @@ defineProps<{
     class="base-icon"
     viewBox="0 0 32 32"
     focusable="false"
-    :role="label ? 'img' : undefined"
-    :aria-hidden="label ? undefined : true"
-    :aria-label="label"
+    :role="props.label ? 'img' : undefined"
+    :aria-hidden="props.label ? undefined : true"
+    :aria-label="props.label"
   >
-    <use :href="`/__spritemap#icon-${name}`" />
+    <use :href="`/__spritemap#icon-${props.name}`" />
   </svg>
 </template>
 
