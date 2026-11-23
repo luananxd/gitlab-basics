@@ -100,6 +100,7 @@ const CONTACT_LINKS = [
 
 .header {
   position: sticky;
+  z-index: 1;
   inset-block-start: 0;
   inset-inline: 0;
   min-height: 5rem;
