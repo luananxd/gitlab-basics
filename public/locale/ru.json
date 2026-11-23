@@ -1,0 +1,22 @@
+{
+  "weather": {
+    "hourlyForecast": "Почасовой прогноз",
+    "chartPlaceholder": "График погоды по часам",
+    "feelsLike": "Ощущается как {temperature}",
+    "wind": "Ветер",
+    "humidity": "Влажность",
+    "visibility": "Видимость",
+    "pressure": "Давление",
+    "uvIndex": "УФ-индекс",
+    "dewPoint": "Точка росы",
+    "conditions": {
+      "heavyRain": "Сильный дождь",
+      "cloudy": "Облачно",
+      "clear": "Ясно"
+    }
+  },
+  "units": {
+    "hectopascal": "гПа",
+    "uv": "УФ"
+  }
+}

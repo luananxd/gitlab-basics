@@ -1,0 +1,22 @@
+{
+  "weather": {
+    "hourlyForecast": "Hourly Forecast",
+    "chartPlaceholder": "Hourly weather chart",
+    "feelsLike": "Feels like {temperature}",
+    "wind": "Wind",
+    "humidity": "Humidity",
+    "visibility": "Visibility",
+    "pressure": "Pressure",
+    "uvIndex": "UV Index",
+    "dewPoint": "Dew Point",
+    "conditions": {
+      "heavyRain": "Heavy Intensity Rain",
+      "cloudy": "Cloudy",
+      "clear": "Clear sky"
+    }
+  },
+  "units": {
+    "hectopascal": "hPa",
+    "uv": "UV"
+  }
+}
