@@ -12,7 +12,8 @@
     "lint:fix": "eslint . --fix --max-warnings 0",
     "format": "prettier --write \"**/*.{vue,ts,js,mjs,cjs,mts,cts}\"",
     "format:check": "prettier --check \"**/*.{vue,ts,js,mjs,cjs,mts,cts}\"",
-    "check": "npm run lint && npm run format:check && npm run type-check"
+    "test:lint": "node --test scripts/eslint-rules.test.js",
+    "check": "npm run lint && npm run format:check && npm run type-check && npm run test:lint"
   },
   "dependencies": {
     "element-plus": "^2.14.8",
