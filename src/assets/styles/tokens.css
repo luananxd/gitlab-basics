@@ -15,6 +15,7 @@
   --shadow-level-1: 0 0.25rem 1rem var(--color-shadow-35);
   --shadow-level-2: 0 0 0.5rem var(--color-shadow-35);
   --shadow-level-3: 0 0 0.25rem var(--color-shadow-35);
+  --shadow-text: 0 0 0.5rem var(--color-text-main-100);
 
   --rounding-base: 0.25rem;
   --rounding-round: 999px;
@@ -22,7 +23,6 @@
   /* Spacing scale; names correspond to pixels at a 16px root font size. */
   --space-4: 0.25rem;
   --space-8: 0.5rem;
-  --space-10: 0.625rem;
   --space-12: 0.75rem;
   --space-16: 1rem;
   --space-20: 1.25rem;
@@ -34,6 +34,16 @@
   --space-120: 7.5rem;
 
   /* Shared typography; exceptional sizes belong in component styles. */
+  --font-base-regular-size: 1rem;
+  --font-base-regular-line: 1.25rem;
+  --font-base-compact-size: 0.875rem;
+  --font-base-compact-line: 1.125rem;
+  --font-secondary-compact-size: 0.625rem;
+  --font-secondary-compact-line: 0.875rem;
+  --font-big-regular-size: 1.25rem;
+  --font-big-regular-line: 1.5rem;
+  --font-big-compact-size: 1rem;
+  --font-big-compact-line: 1.25rem;
   --font-h1-size: 2rem;
   --font-h1-line: 2.5rem;
   --font-h2-size: 1.5rem;
