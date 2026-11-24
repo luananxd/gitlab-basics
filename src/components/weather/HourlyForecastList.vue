@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
+import BaseScrollList from '@components/shared/BaseScrollList.vue';
 import HourCard from '@components/weather/HourCard.vue';
 
 import type { HourlyForecast } from '@/types/weather';
@@ -15,13 +16,13 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div class="hourly-forecast-list" role="region" :aria-label="t('weather.hourlyForecast')" tabindex="0">
+  <BaseScrollList class="hourly-forecast-list" :label="t('weather.hourlyForecast')">
     <ul class="hourly-forecast-list__hours">
       <li v-for="hour in props.hours" :key="hour.date.getTime()" class="hourly-forecast-list__hour">
         <HourCard :date="hour.date" :weather-data="hour.weatherData" />
       </li>
     </ul>
-  </div>
+  </BaseScrollList>
 </template>
 
 <style scoped>
@@ -29,16 +30,9 @@ const { t } = useI18n();
   display: none;
   flex: none;
   min-inline-size: 0;
-  overflow-x: auto;
   /* Сохраняем тени внутри скролла, не увеличивая отступы между блоками. */
-  padding-block: var(--space-4);
   margin-block: calc(-1 * var(--space-4));
   border-radius: var(--rounding-base);
-}
-
-.hourly-forecast-list:focus-visible {
-  outline: 2px solid var(--color-primary-100);
-  outline-offset: var(--space-4);
 }
 
 .hourly-forecast-list__hours {
