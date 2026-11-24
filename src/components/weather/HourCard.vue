@@ -7,16 +7,9 @@ import BaseIcon from '@components/shared/BaseIcon.vue';
 import { formatHour, formatISODateTime } from '@/libs/dates';
 import { getWeatherIcon } from '@/libs/weather';
 
-import type { WeatherCondition } from '@/types/weather';
+import type { HourlyForecast } from '@/types/weather';
 
-type Props = {
-  date: Date;
-  weatherData: {
-    condition: WeatherCondition;
-    temperature: string;
-    precipitationProbability: string;
-  };
-};
+type Props = HourlyForecast;
 
 const props = defineProps<Props>();
 

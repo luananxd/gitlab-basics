@@ -90,3 +90,12 @@ export type DailyForecast = {
     temperature: string;
   };
 };
+
+export type HourlyForecast = {
+  date: Date;
+  weatherData: {
+    condition: WeatherCondition;
+    temperature: string;
+    precipitationProbability: string;
+  };
+};

@@ -3,17 +3,10 @@ import { useI18n } from 'vue-i18n';
 
 import HourCard from '@components/weather/HourCard.vue';
 
-import type { WeatherCondition } from '@/types/weather';
+import type { HourlyForecast } from '@/types/weather';
 
 type Props = {
-  hours: {
-    date: Date;
-    weatherData: {
-      condition: WeatherCondition;
-      temperature: string;
-      precipitationProbability: string;
-    };
-  }[];
+  hours: HourlyForecast[];
 };
 
 const props = defineProps<Props>();
