@@ -1,13 +1,17 @@
 import { createI18n } from 'vue-i18n';
 
+import en from '../../public/locale/en.json';
+
 export const SUPPORTED_LANGUAGES = ['en', 'fr', 'de', 'ru', 'ar', 'zh'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
+
+const messages: Record<string, typeof en> = { en };
 
 export const i18n = createI18n({
   legacy: false,
   locale: 'en',
   fallbackLocale: 'en',
-  messages: {},
+  messages,
 });
 
 /**
@@ -47,15 +51,14 @@ async function loadMessages(language: Language): Promise<void> {
 }
 
 /**
- * Загружает английские резервные переводы и переводы выбранного языка, затем включает его.
+ * Использует встроенные английские переводы и загружает выбранный язык, затем включает его.
  * Обновляет язык и направление текста корневого HTML-элемента после загрузки сообщений.
  *
  * @param language Поддерживаемый язык приложения.
  * @returns Промис, завершающийся после переключения Vue I18n и обновления html.lang.
- * @throws Если загрузка резервных или выбранных переводов завершилась ошибкой.
+ * @throws Если загрузка выбранных переводов завершилась ошибкой.
  */
 export async function setLanguage(language: Language): Promise<void> {
-  await loadMessages('en');
   await loadMessages(language);
   i18n.global.locale.value = language;
   document.documentElement.lang = language;
