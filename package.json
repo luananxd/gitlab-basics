@@ -15,8 +15,9 @@
     "dead-code": "knip",
     "dead-code:fix": "knip --fix --allow-remove-files --format",
     "test:lint": "node --test scripts/eslint-rules.test.js",
-    "check": "npm run lint && npm run format:check && npm run type-check && npm run test:lint && npm run dead-code",
-    "images:optimize": "node scripts/optimize-weather-images.mjs"
+    "check": "npm run lint && npm run format:check && npm run type-check && npm run test:lint && npm run test:weather && npm run dead-code",
+    "images:optimize": "node scripts/optimize-weather-images.mjs",
+    "test:weather": "node --test scripts/weather.test.js"
   },
   "dependencies": {
     "element-plus": "^2.14.8",
