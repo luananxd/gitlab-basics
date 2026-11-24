@@ -1,5 +1,5 @@
 import type { Icons } from '@/types/icons';
-import type { WeatherCondition } from '@/types/weather';
+import type { WeatherCondition, WeatherType } from '@/types/weather';
 
 const illustrations = import.meta.glob<string>('/src/assets/images/weather/*.png', {
   eager: true,
@@ -7,19 +7,28 @@ const illustrations = import.meta.glob<string>('/src/assets/images/weather/*.png
   query: '?url',
 });
 
+const ILLUSTRATION_NAMES: Partial<Record<WeatherType, { day: string; night: string }>> = {
+  Clear: { day: 'day-clear', night: 'day-night' },
+  Clouds: { day: 'day-cloud', night: 'night-cloud' },
+  Rain: { day: 'day-rain', night: 'night-rain' },
+  Drizzle: { day: 'day-drizzle', night: 'night-drizzle' },
+  Snow: { day: 'day-snow', night: 'night-snow' },
+  Thunderstorm: { day: 'day-thunderstorm', night: 'night-thunderstorm' },
+  Fog: { day: 'day-fog', night: 'night-fog' },
+};
+
 /**
  * Выбирает локальное изображение по группе погоды и суффиксу d/n кода иконки OpenWeather.
- * Использует файлы day-{тип}.png или night-{тип}.png из assets/images/weather;
- * группа Clear соответствует имени sun, остальные группы переводятся в нижний регистр.
+ * Явно сопоставляет погодные группы с файлами; day-night содержит ясное ночное небо.
  *
  * @param condition Основное погодное состояние OpenWeather.
  * @returns URL изображения, включённого Vite в сборку, либо undefined, если файла пока нет.
  */
 export function getWeatherIllustration(condition: WeatherCondition): string | undefined {
   const period = condition.icon.endsWith('d') ? 'day' : 'night';
-  const type = condition.main === 'Clear' ? 'sun' : condition.main.toLowerCase();
+  const name = ILLUSTRATION_NAMES[condition.main]?.[period];
 
-  return illustrations[`/src/assets/images/weather/${period}-${type}.png`];
+  return name ? illustrations[`/src/assets/images/weather/${name}.png`] : undefined;
 }
 
 /**
