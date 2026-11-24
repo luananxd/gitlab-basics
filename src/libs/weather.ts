@@ -1,7 +1,7 @@
 import type { Icons } from '@/types/icons';
 import type { WeatherCondition, WeatherType } from '@/types/weather';
 
-const illustrations = import.meta.glob<string>('/src/assets/images/weather/*.png', {
+const illustrations = import.meta.glob<string>('/src/assets/images/weather/*-*.jpg', {
   eager: true,
   import: 'default',
   query: '?url',
@@ -22,13 +22,22 @@ const ILLUSTRATION_NAMES: Partial<Record<WeatherType, { day: string; night: stri
  * Явно сопоставляет погодные группы с файлами; day-night содержит ясное ночное небо.
  *
  * @param condition Основное погодное состояние OpenWeather.
- * @returns URL изображения, включённого Vite в сборку, либо undefined, если файла пока нет.
+ * @returns Резервный URL и набор JPEG шириной 480, 960 и 1200 px; undefined для отсутствующих групп.
  */
-export function getWeatherIllustration(condition: WeatherCondition): string | undefined {
+export function getWeatherIllustration(condition: WeatherCondition): { src: string; srcset: string } | undefined {
   const period = condition.icon.endsWith('d') ? 'day' : 'night';
   const name = ILLUSTRATION_NAMES[condition.main]?.[period];
 
-  return name ? illustrations[`/src/assets/images/weather/${name}.png`] : undefined;
+  if (!name) return;
+
+  const src = illustrations[`/src/assets/images/weather/${name}-480.jpg`];
+  if (!src) return;
+
+  const srcset = [480, 960, 1200]
+    .map((width) => `${illustrations[`/src/assets/images/weather/${name}-${String(width)}.jpg`]} ${String(width)}w`)
+    .join(', ');
+
+  return { src, srcset };
 }
 
 /**

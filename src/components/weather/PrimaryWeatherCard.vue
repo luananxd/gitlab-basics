@@ -85,7 +85,14 @@ const stats = computed(
   <div class="primary-weather-card-cnt">
     <article class="primary-weather-card__content text text--secondary" :aria-labelledby="headingId">
       <header class="primary-weather-card__header">
-        <img v-if="illustration" class="primary-weather-card__illustration" :src="illustration" alt="" />
+        <img
+          v-if="illustration"
+          class="primary-weather-card__illustration"
+          :src="illustration.src"
+          :srcset="illustration.srcset"
+          sizes="(min-width: 1280px) 480px, (min-width: 1024px) calc((100vw - 160px) / 2), (min-width: 840px) calc((100vw - 40px) / 2), calc(100vw - 40px)"
+          alt=""
+        />
         <h2 :id="headingId" class="primary-weather-card__heading text">
           <IconText :icon="weatherIcon" class="primary-weather-card__date">
             <span class="primary-weather-card__period">{{ dayLabel }}</span>
