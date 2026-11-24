@@ -16,6 +16,17 @@
       "clear": "Clear sky"
     }
   },
+  "settings": {
+    "title": "Weather settings",
+    "location": "Location",
+    "searchLocation": "Search for a city",
+    "noLocations": "No matching cities",
+    "units": "Measurement system",
+    "international": "International",
+    "imperial": "Imperial",
+    "language": "Language",
+    "languageError": "Could not load this language. Please try again."
+  },
   "units": {
     "hectopascal": "hPa",
     "uv": "UV"

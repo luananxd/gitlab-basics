@@ -16,6 +16,17 @@
       "clear": "Ясно"
     }
   },
+  "settings": {
+    "title": "Настройки погоды",
+    "location": "Локация",
+    "searchLocation": "Поиск города",
+    "noLocations": "Подходящие города не найдены",
+    "units": "Система единиц измерения",
+    "international": "Международная",
+    "imperial": "Имперская",
+    "language": "Язык",
+    "languageError": "Не удалось загрузить язык. Попробуйте ещё раз."
+  },
   "units": {
     "hectopascal": "гПа",
     "uv": "УФ"

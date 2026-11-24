@@ -7,6 +7,7 @@ import BaseCard from '@components/shared/BaseCard.vue';
 import DailyForecastList from '@components/weather/DailyForecastList.vue';
 import HourlyForecastList from '@components/weather/HourlyForecastList.vue';
 import PrimaryWeatherCard from '@components/weather/PrimaryWeatherCard.vue';
+import WeatherSettings from '@components/weather/WeatherSettings.vue';
 
 import {
   convertDistance,
@@ -15,17 +16,18 @@ import {
   formatNumber,
   formatPercentage,
   formatUnit,
+  MEASUREMENT_SYSTEMS,
 } from '@/libs/units';
 
+import type { MeasurementSystem } from '@/libs/units';
 import type { DailyForecast, WeatherCondition } from '@/types/weather';
 
 const { t, locale } = useI18n();
 const date = new Date();
 const selectedDate = ref(date);
-const units = {
-  temperature: 'fahrenheit',
-  windSpeed: 'mile-per-hour',
-} as const;
+const measurementSystem = ref<MeasurementSystem>('imperial');
+const location = ref('new-york');
+const units = computed(() => MEASUREMENT_SYSTEMS[measurementSystem.value]);
 
 // Demonstration values use OpenWeather's standard units (K, m/s, m, hPa).
 const weather = {
@@ -56,8 +58,8 @@ const dailyWeather = computed<DailyForecast[]>(() => {
           icon: '10d',
         },
         temperature: formatUnit(
-          convertTemperature(temperature, 'fahrenheit', units.temperature),
-          units.temperature,
+          convertTemperature(temperature, 'fahrenheit', units.value.temperature),
+          units.value.temperature,
           locale.value,
           0,
         ),
@@ -68,8 +70,9 @@ const dailyWeather = computed<DailyForecast[]>(() => {
 
 const weatherData = computed(() => {
   const language = locale.value;
-  const temperatureUnit = units.temperature;
-  const speedUnit = units.windSpeed;
+  const temperatureUnit = units.value.temperature;
+  const speedUnit = units.value.windSpeed;
+  const distanceUnit = units.value.distance;
 
   return {
     condition: {
@@ -92,7 +95,7 @@ const weatherData = computed(() => {
     ),
     windSpeed: formatUnit(convertSpeed(weather.windSpeed, 'meter-per-second', speedUnit), speedUnit, language, 1),
     humidity: formatPercentage(weather.humidity, language),
-    visibility: formatUnit(convertDistance(weather.visibility, 'meter', 'kilometer'), 'kilometer', language, 0),
+    visibility: formatUnit(convertDistance(weather.visibility, 'meter', distanceUnit), distanceUnit, language, 0),
     pressure: `${formatNumber(weather.pressure, language, 0)} ${t('units.hectopascal')}`,
     uvIndex: `${formatNumber(weather.uvIndex, language, 0)} ${t('units.uv')}`,
     dewPoint: formatUnit(convertTemperature(weather.dewPoint, 'kelvin', temperatureUnit), temperatureUnit, language, 0),
@@ -118,8 +121,8 @@ const hourlyWeather = computed(() => {
       weatherData: {
         condition,
         temperature: formatUnit(
-          convertTemperature(temperature, 'fahrenheit', units.temperature),
-          units.temperature,
+          convertTemperature(temperature, 'fahrenheit', units.value.temperature),
+          units.value.temperature,
           locale.value,
           0,
         ),
@@ -146,6 +149,7 @@ const hourlyWeather = computed(() => {
         </BaseCard>
       </div>
     </div>
+    <WeatherSettings v-model:measurement-system="measurementSystem" v-model:location="location" />
   </MainLayout>
 </template>
 

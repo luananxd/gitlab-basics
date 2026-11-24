@@ -16,8 +16,16 @@
       "clear": "Ciel dégagé"
     }
   },
-  "units": {
-    "hectopascal": "hPa",
-    "uv": "UV"
-  }
+  "settings": {
+    "title": "Paramètres météo",
+    "location": "Lieu",
+    "searchLocation": "Rechercher une ville",
+    "noLocations": "Aucune ville trouvée",
+    "units": "Système de mesure",
+    "international": "International",
+    "imperial": "Impérial",
+    "language": "Langue",
+    "languageError": "Impossible de charger cette langue. Veuillez réessayer."
+  },
+  "units": { "hectopascal": "hPa", "uv": "UV" }
 }

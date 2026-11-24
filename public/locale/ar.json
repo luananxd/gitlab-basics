@@ -16,8 +16,16 @@
       "clear": "سماء صافية"
     }
   },
-  "units": {
-    "hectopascal": "هكتوباسكال",
-    "uv": "UV"
-  }
+  "settings": {
+    "title": "إعدادات الطقس",
+    "location": "الموقع",
+    "searchLocation": "ابحث عن مدينة",
+    "noLocations": "لا توجد مدن مطابقة",
+    "units": "نظام القياس",
+    "international": "الدولي",
+    "imperial": "الإمبراطوري",
+    "language": "اللغة",
+    "languageError": "تعذر تحميل هذه اللغة. يرجى المحاولة مجددًا."
+  },
+  "units": { "hectopascal": "هكتوباسكال", "uv": "UV" }
 }

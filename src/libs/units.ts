@@ -4,6 +4,13 @@ export type DistanceUnit = 'meter' | 'kilometer' | 'mile';
 export type PressureUnit = 'hectopascal' | 'millimeter-of-mercury';
 export type MeasurementUnit = Exclude<TemperatureUnit, 'kelvin'> | SpeedUnit | DistanceUnit;
 
+export const MEASUREMENT_SYSTEMS = {
+  international: { temperature: 'celsius', windSpeed: 'meter-per-second', distance: 'kilometer' },
+  imperial: { temperature: 'fahrenheit', windSpeed: 'mile-per-hour', distance: 'mile' },
+} as const;
+
+export type MeasurementSystem = keyof typeof MEASUREMENT_SYSTEMS;
+
 const SPEED_FACTORS: Record<SpeedUnit, number> = {
   'meter-per-second': 1,
   'kilometer-per-hour': 3.6,

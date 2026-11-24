@@ -16,8 +16,16 @@
       "clear": "Klarer Himmel"
     }
   },
-  "units": {
-    "hectopascal": "hPa",
-    "uv": "UV"
-  }
+  "settings": {
+    "title": "Wettereinstellungen",
+    "location": "Ort",
+    "searchLocation": "Stadt suchen",
+    "noLocations": "Keine passenden Städte",
+    "units": "Maßsystem",
+    "international": "International",
+    "imperial": "Imperial",
+    "language": "Sprache",
+    "languageError": "Diese Sprache konnte nicht geladen werden. Bitte erneut versuchen."
+  },
+  "units": { "hectopascal": "hPa", "uv": "UV" }
 }

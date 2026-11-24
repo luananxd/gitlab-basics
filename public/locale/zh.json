@@ -16,8 +16,16 @@
       "clear": "晴朗"
     }
   },
-  "units": {
-    "hectopascal": "百帕",
-    "uv": "UV"
-  }
+  "settings": {
+    "title": "天气设置",
+    "location": "地点",
+    "searchLocation": "搜索城市",
+    "noLocations": "未找到匹配的城市",
+    "units": "计量单位制",
+    "international": "国际单位制",
+    "imperial": "英制",
+    "language": "语言",
+    "languageError": "无法加载此语言，请重试。"
+  },
+  "units": { "hectopascal": "百帕", "uv": "UV" }
 }
