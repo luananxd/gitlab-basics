@@ -1,5 +1,6 @@
 {
   "weather": {
+    "dailyForecast": "Daily forecast",
     "hourlyForecast": "Hourly Forecast",
     "chartPlaceholder": "Hourly weather chart",
     "feelsLike": "Feels like {temperature}",

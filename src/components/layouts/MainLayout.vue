@@ -64,6 +64,9 @@ const CONTACT_LINKS = [
 }
 
 .content__wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
   width: 100%;
   max-width: var(--container-max-width);
   margin-inline: auto;
@@ -88,6 +91,10 @@ const CONTACT_LINKS = [
   .content {
     padding-block: var(--space-32);
     padding-inline: var(--space-20);
+  }
+
+  .content__wrapper {
+    gap: var(--space-20);
   }
 }
 

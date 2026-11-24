@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import MainLayout from '@components/layouts/MainLayout.vue';
 import BaseCard from '@components/shared/BaseCard.vue';
+import DailyForecastList from '@components/weather/DailyForecastList.vue';
 import HourlyForecastList from '@components/weather/HourlyForecastList.vue';
 import PrimaryWeatherCard from '@components/weather/PrimaryWeatherCard.vue';
 
@@ -16,10 +17,11 @@ import {
   formatUnit,
 } from '@/libs/units';
 
-import type { WeatherCondition } from '@/types/weather';
+import type { DailyForecast, WeatherCondition } from '@/types/weather';
 
 const { t, locale } = useI18n();
 const date = new Date();
+const selectedDate = ref(date);
 const units = {
   temperature: 'fahrenheit',
   windSpeed: 'mile-per-hour',
@@ -36,6 +38,33 @@ const weather = {
   uvIndex: 0,
   dewPoint: 309.2611111111111,
 };
+
+const dailyWeather = computed<DailyForecast[]>(() => {
+  const temperatures = [92, 97, 112, 87, 103, 97, 98];
+
+  return temperatures.map((temperature, index) => {
+    const day = new Date(date);
+    day.setDate(day.getDate() + index);
+
+    return {
+      date: day,
+      weatherData: {
+        condition: {
+          id: 502,
+          main: 'Rain',
+          description: t('weather.conditions.heavyRain'),
+          icon: '10d',
+        },
+        temperature: formatUnit(
+          convertTemperature(temperature, 'fahrenheit', units.temperature),
+          units.temperature,
+          locale.value,
+          0,
+        ),
+      },
+    };
+  });
+});
 
 const weatherData = computed(() => {
   const language = locale.value;
@@ -103,6 +132,7 @@ const hourlyWeather = computed(() => {
 
 <template>
   <MainLayout>
+    <DailyForecastList v-model="selectedDate" :days="dailyWeather" />
     <div class="weather-dashboard">
       <PrimaryWeatherCard :weather-data="weatherData" :date="date" />
       <div class="hourly-forecast-cnt">

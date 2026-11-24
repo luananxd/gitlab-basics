@@ -1,5 +1,6 @@
 {
   "weather": {
+    "dailyForecast": "Прогноз по дням",
     "hourlyForecast": "Почасовой прогноз",
     "chartPlaceholder": "График погоды по часам",
     "feelsLike": "Ощущается как {temperature}",

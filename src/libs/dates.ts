@@ -72,6 +72,20 @@ export function formatDate(date: Date, language: string): string {
 }
 
 /**
+ * Форматирует короткое название дня недели для карточки прогноза.
+ *
+ * @param date Дата в часовом поясе пользователя.
+ * @param language Код языка или тег локали BCP 47.
+ * @returns Локализованный день недели с заглавной буквы, например `Thu` или `Чт`.
+ */
+export function formatWeekday(date: Date, language: string): string {
+  const locale = DATE_LOCALES[language] ?? language;
+  const label = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date);
+
+  return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
+}
+
+/**
  * Возвращает относительное название соседнего дня или название дня недели.
  * Сравнивает календарные дни, поэтому переходы летнего времени не меняют результат.
  *

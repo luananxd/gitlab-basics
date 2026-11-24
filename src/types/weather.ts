@@ -82,3 +82,11 @@ export interface WeatherCondition {
   description: string;
   icon: WeatherIconCode;
 }
+
+export type DailyForecast = {
+  date: Date;
+  weatherData: {
+    condition: WeatherCondition;
+    temperature: string;
+  };
+};
