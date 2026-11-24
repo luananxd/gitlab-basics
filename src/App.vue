@@ -105,7 +105,7 @@ const hourlyWeather = computed(() => {
   <MainLayout>
     <div class="weather-dashboard">
       <PrimaryWeatherCard :weather-data="weatherData" :date="date" />
-      <div class="hourly-forecast-container">
+      <div class="hourly-forecast-cnt">
         <BaseCard class="hourly-forecast" :title="t('weather.hourlyForecast')">
           <div class="hourly-forecast__chart">
             <span class="hourly-forecast__placeholder text text--secondary">
@@ -127,7 +127,7 @@ const hourlyWeather = computed(() => {
   gap: var(--space-32);
 }
 
-.hourly-forecast-container {
+.hourly-forecast-cnt {
   container-name: hourly-forecast;
   container-type: inline-size;
   align-self: stretch;

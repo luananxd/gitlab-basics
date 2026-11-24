@@ -82,7 +82,7 @@ const stats = computed(
 </script>
 
 <template>
-  <div class="primary-weather-card">
+  <div class="primary-weather-card-cnt">
     <article class="primary-weather-card__content text text--secondary" :aria-labelledby="headingId">
       <header class="primary-weather-card__header">
         <img v-if="illustration" class="primary-weather-card__illustration" :src="illustration" alt="" />
@@ -125,7 +125,7 @@ const stats = computed(
 </template>
 
 <style scoped>
-.primary-weather-card {
+.primary-weather-card-cnt {
   container-name: primary-weather-card;
   container-type: inline-size;
 }
@@ -137,12 +137,8 @@ const stats = computed(
   border-radius: var(--rounding-base);
   background: var(--color-surface-main-100);
   box-shadow: var(--shadow-level-2);
-  --font-base-size: var(--font-base-compact-size);
-  --font-base-line: var(--font-base-compact-line);
-  --font-secondary-size: var(--font-secondary-compact-size);
-  --font-secondary-line: var(--font-secondary-compact-line);
-  --font-big-size: var(--font-big-compact-size);
-  --font-big-line: var(--font-big-compact-line);
+  --font-secondary-size: var(--font-base-size);
+  --font-secondary-line: var(--font-base-line);
   overflow-wrap: anywhere;
 }
 
@@ -151,7 +147,7 @@ const stats = computed(
   min-inline-size: 0;
   block-size: 140px;
   min-block-size: calc(var(--space-16) * 2 + var(--font-base-line));
-  background-color: var(--color-primary-dark-100);
+  background-color: var(--color-primary-100);
 }
 
 .primary-weather-card__illustration {
@@ -199,7 +195,7 @@ const stats = computed(
   display: flex;
   align-items: flex-start;
   margin: 0;
-  font-size: 3rem;
+  font-size: 4.5rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -259,16 +255,7 @@ const stats = computed(
   color: var(--color-text-secondary-100);
 }
 
-@media (--desktop), (--tablet) {
-  .primary-weather-card__content {
-    --font-base-size: var(--font-base-regular-size);
-    --font-base-line: var(--font-base-regular-line);
-    --font-secondary-size: var(--font-base-regular-size);
-    --font-secondary-line: var(--font-base-regular-line);
-    --font-big-size: var(--font-big-regular-size);
-    --font-big-line: var(--font-big-regular-line);
-  }
-
+@container primary-weather-card (width >= 438px) {
   .primary-weather-card__header {
     block-size: 280px;
   }
@@ -280,7 +267,6 @@ const stats = computed(
 
   .primary-weather-card__temperature {
     flex: 1 1 0;
-    font-size: 4.5rem;
   }
 
   .primary-weather-card__summary {
@@ -299,7 +285,7 @@ const stats = computed(
   }
 }
 
-@media (--tablet) {
+@container primary-weather-card (width >= 800px) {
   .primary-weather-card__content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
