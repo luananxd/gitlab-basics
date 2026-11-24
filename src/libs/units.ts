@@ -123,12 +123,12 @@ export function formatPercentage(value: number, language: string): string {
  * Разделяет готовую строку температуры для раздельного оформления числа и единицы.
  * Сохраняет исходные символы и пробелы; конвертация и округление не выполняются.
  *
- * @param temperature Готовая строка с суффиксом °C, °F или K либо текстовая заглушка.
+ * @param temperature Готовая строка с суффиксом °C, °F, °م, °ف или K либо текстовая заглушка.
  * @returns Числовая часть и суффикс с пробелами перед ним. Если суффикс не распознан,
  * вся строка возвращается в `value`, а `unit` остаётся пустой строкой.
  */
 export function splitTemperature(temperature: string): { value: string; unit: string } {
-  const match = /^(.*?)(\s*(?:°[CF]|K))$/u.exec(temperature);
+  const match = /^(.*?)(\s*(?:°[CFمف]|K))$/u.exec(temperature);
 
   return match ? { value: match[1], unit: match[2] } : { value: temperature, unit: '' };
 }

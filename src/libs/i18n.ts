@@ -1,6 +1,6 @@
 import { createI18n } from 'vue-i18n';
 
-export const SUPPORTED_LANGUAGES = ['en', 'ru'] as const;
+export const SUPPORTED_LANGUAGES = ['en', 'fr', 'de', 'ru', 'ar', 'zh'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const i18n = createI18n({
@@ -12,7 +12,7 @@ export const i18n = createI18n({
 
 /**
  * Выбирает первый поддерживаемый язык из списка предпочтений пользователя.
- * Региональные теги приводятся к базовому языку, например ru-RU → ru.
+ * Региональные теги приводятся к базовому языку, например fr-FR → fr.
  *
  * @param languages Языки в порядке приоритета, например navigator.languages.
  * @returns Первый поддерживаемый язык либо en, если совпадений нет.
@@ -48,7 +48,7 @@ async function loadMessages(language: Language): Promise<void> {
 
 /**
  * Загружает английские резервные переводы и переводы выбранного языка, затем включает его.
- * Обновляет атрибут lang корневого HTML-элемента после успешной загрузки сообщений.
+ * Обновляет язык и направление текста корневого HTML-элемента после загрузки сообщений.
  *
  * @param language Поддерживаемый язык приложения.
  * @returns Промис, завершающийся после переключения Vue I18n и обновления html.lang.
@@ -59,4 +59,5 @@ export async function setLanguage(language: Language): Promise<void> {
   await loadMessages(language);
   i18n.global.locale.value = language;
   document.documentElement.lang = language;
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
 }

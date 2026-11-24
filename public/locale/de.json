@@ -1,0 +1,23 @@
+{
+  "weather": {
+    "dailyForecast": "Tagesvorhersage",
+    "hourlyForecast": "Stündliche Vorhersage",
+    "chartPlaceholder": "Stündliches Wetterdiagramm",
+    "feelsLike": "Gefühlt {temperature}",
+    "wind": "Wind",
+    "humidity": "Luftfeuchtigkeit",
+    "visibility": "Sichtweite",
+    "pressure": "Luftdruck",
+    "uvIndex": "UV-Index",
+    "dewPoint": "Taupunkt",
+    "conditions": {
+      "heavyRain": "Starker Regen",
+      "cloudy": "Bewölkt",
+      "clear": "Klarer Himmel"
+    }
+  },
+  "units": {
+    "hectopascal": "hPa",
+    "uv": "UV"
+  }
+}

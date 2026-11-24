@@ -5,6 +5,10 @@ export type DateFormats = Record<'calendar' | 'weekday', Intl.DateTimeFormatOpti
 export const DATE_LOCALES: Record<string, string> = {
   en: 'en-US',
   ru: 'ru-RU',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  ar: 'ar',
+  zh: 'zh-CN',
 };
 
 export const DATE_FORMATS = {

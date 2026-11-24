@@ -1,0 +1,23 @@
+{
+  "weather": {
+    "dailyForecast": "Prévisions quotidiennes",
+    "hourlyForecast": "Prévisions horaires",
+    "chartPlaceholder": "Graphique météo horaire",
+    "feelsLike": "Ressenti {temperature}",
+    "wind": "Vent",
+    "humidity": "Humidité",
+    "visibility": "Visibilité",
+    "pressure": "Pression",
+    "uvIndex": "Indice UV",
+    "dewPoint": "Point de rosée",
+    "conditions": {
+      "heavyRain": "Fortes pluies",
+      "cloudy": "Nuageux",
+      "clear": "Ciel dégagé"
+    }
+  },
+  "units": {
+    "hectopascal": "hPa",
+    "uv": "UV"
+  }
+}

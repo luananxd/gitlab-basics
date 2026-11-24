@@ -1,0 +1,23 @@
+{
+  "weather": {
+    "dailyForecast": "التوقعات اليومية",
+    "hourlyForecast": "التوقعات بالساعة",
+    "chartPlaceholder": "الرسم البياني للطقس بالساعة",
+    "feelsLike": "المحسوسة {temperature}",
+    "wind": "الرياح",
+    "humidity": "الرطوبة",
+    "visibility": "الرؤية",
+    "pressure": "الضغط",
+    "uvIndex": "مؤشر الأشعة فوق البنفسجية",
+    "dewPoint": "نقطة الندى",
+    "conditions": {
+      "heavyRain": "أمطار غزيرة",
+      "cloudy": "غائم",
+      "clear": "سماء صافية"
+    }
+  },
+  "units": {
+    "hectopascal": "هكتوباسكال",
+    "uv": "UV"
+  }
+}

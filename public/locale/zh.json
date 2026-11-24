@@ -1,0 +1,23 @@
+{
+  "weather": {
+    "dailyForecast": "每日天气预报",
+    "hourlyForecast": "逐小时天气预报",
+    "chartPlaceholder": "逐小时天气图表",
+    "feelsLike": "体感温度 {temperature}",
+    "wind": "风速",
+    "humidity": "湿度",
+    "visibility": "能见度",
+    "pressure": "气压",
+    "uvIndex": "紫外线指数",
+    "dewPoint": "露点",
+    "conditions": {
+      "heavyRain": "大雨",
+      "cloudy": "多云",
+      "clear": "晴朗"
+    }
+  },
+  "units": {
+    "hectopascal": "百帕",
+    "uv": "UV"
+  }
+}
