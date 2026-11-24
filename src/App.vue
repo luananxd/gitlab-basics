@@ -20,7 +20,7 @@ import {
 } from '@/libs/units';
 
 import type { MeasurementSystem } from '@/libs/units';
-import type { DailyForecast, WeatherCondition } from '@/types/weather';
+import type { DailyForecast, HourlyForecast, WeatherCondition } from '@/types/weather';
 
 const { t, locale } = useI18n();
 const date = new Date();
@@ -30,7 +30,7 @@ const location = ref('new-york');
 const units = computed(() => MEASUREMENT_SYSTEMS[measurementSystem.value]);
 
 // Demonstration values use OpenWeather's standard units (K, m/s, m, hPa).
-const weather = {
+const baseWeather = {
   temperature: 306.48333333333335,
   feelsLike: 309.2611111111111,
   windSpeed: 1.385824,
@@ -41,34 +41,49 @@ const weather = {
   dewPoint: 309.2611111111111,
 };
 
-const dailyWeather = computed<DailyForecast[]>(() => {
-  const temperatures = [92, 97, 112, 87, 103, 97, 98];
+// Each demo day owns its overview and all 24 hourly values.
+const forecastDays = [92, 97, 112, 87, 103, 97, 98].map((temperature, index) => {
+  const day = new Date(date);
+  day.setDate(day.getDate() + index);
+  const kelvin = convertTemperature(temperature, 'fahrenheit', 'kelvin');
 
-  return temperatures.map((temperature, index) => {
-    const day = new Date(date);
-    day.setDate(day.getDate() + index);
-
-    return {
-      date: day,
-      weatherData: {
-        condition: {
-          id: 502,
-          main: 'Rain',
-          description: t('weather.conditions.heavyRain'),
-          icon: '10d',
-        },
-        temperature: formatUnit(
-          convertTemperature(temperature, 'fahrenheit', units.value.temperature),
-          units.value.temperature,
-          locale.value,
-          0,
-        ),
-      },
-    };
-  });
+  return {
+    date: day,
+    weather: {
+      ...baseWeather,
+      temperature: kelvin,
+      feelsLike: kelvin + (baseWeather.feelsLike - baseWeather.temperature),
+      dewPoint: Math.min(kelvin, baseWeather.dewPoint),
+    },
+    hourlyTemperatures: Array.from({ length: 24 }, (_, hour) => kelvin + 3 * Math.sin(((hour - 8) * Math.PI) / 12)),
+  };
 });
+const selectedForecast = computed(
+  () => forecastDays.find((day) => day.date.getTime() === selectedDate.value.getTime()) ?? forecastDays[0],
+);
+
+const dailyWeather = computed<DailyForecast[]>(() =>
+  forecastDays.map((day) => ({
+    date: day.date,
+    weatherData: {
+      condition: {
+        id: 502,
+        main: 'Rain',
+        description: t('weather.conditions.heavyRain'),
+        icon: '10d',
+      },
+      temperature: formatUnit(
+        convertTemperature(day.weather.temperature, 'kelvin', units.value.temperature),
+        units.value.temperature,
+        locale.value,
+        0,
+      ),
+    },
+  })),
+);
 
 const weatherData = computed(() => {
+  const weather = selectedForecast.value.weather;
   const language = locale.value;
   const temperatureUnit = units.value.temperature;
   const speedUnit = units.value.windSpeed;
@@ -102,26 +117,25 @@ const weatherData = computed(() => {
   };
 });
 
-const hourlyWeather = computed(() => {
-  const temperatures = [92, 92, 112, 97, 92, 98, 92, 92];
-
-  return temperatures.map((temperature, index) => {
-    const hour = new Date(date);
-    hour.setHours(11 + index, 0, 0, 0);
+const hourlyWeather = computed<HourlyForecast[]>(() => {
+  return selectedForecast.value.hourlyTemperatures.map((temperature, index) => {
+    const hour = new Date(selectedForecast.value.date);
+    hour.setHours(index, 0, 0, 0);
+    const period = index >= 6 && index < 18 ? 'd' : 'n';
 
     const condition: WeatherCondition =
-      index < 2
-        ? { id: 502, main: 'Rain', description: t('weather.conditions.heavyRain'), icon: '10d' }
-        : index < 4
-          ? { id: 803, main: 'Clouds', description: t('weather.conditions.cloudy'), icon: '04d' }
-          : { id: 800, main: 'Clear', description: t('weather.conditions.clear'), icon: '01d' };
+      index < 8
+        ? { id: 502, main: 'Rain', description: t('weather.conditions.heavyRain'), icon: `10${period}` }
+        : index < 16
+          ? { id: 803, main: 'Clouds', description: t('weather.conditions.cloudy'), icon: `04${period}` }
+          : { id: 800, main: 'Clear', description: t('weather.conditions.clear'), icon: `01${period}` };
 
     return {
       date: hour,
       weatherData: {
         condition,
         temperature: formatUnit(
-          convertTemperature(temperature, 'fahrenheit', units.value.temperature),
+          convertTemperature(temperature, 'kelvin', units.value.temperature),
           units.value.temperature,
           locale.value,
           0,
@@ -137,7 +151,7 @@ const hourlyWeather = computed(() => {
   <MainLayout>
     <DailyForecastList v-model="selectedDate" :days="dailyWeather" />
     <div class="weather-dashboard">
-      <PrimaryWeatherCard :weather-data="weatherData" :date="date" />
+      <PrimaryWeatherCard :weather-data="weatherData" :date="selectedForecast.date" />
       <div class="hourly-forecast-cnt">
         <BaseCard class="hourly-forecast" :title="t('weather.hourlyForecast')">
           <div class="hourly-forecast__chart">
