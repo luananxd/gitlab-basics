@@ -59,7 +59,7 @@ const { t } = useI18n();
   flex: 1;
 }
 
-@container hourly-forecast (width > 780px) {
+@media (--desktop), (--tablet) {
   .hourly-forecast-list {
     display: block;
   }
