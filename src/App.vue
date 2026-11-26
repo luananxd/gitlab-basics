@@ -137,27 +137,32 @@ const hourlyWeather = computed<HourlyForecast[]>(() => {
     endDate.setHours(startHour + 2);
     const isDay = startHour >= 6 && startHour < 18;
 
-    const condition: WeatherCondition =
-      startHour < 8
-        ? {
-            id: WeatherConditionId.HeavyIntensityRain,
-            main: 'Rain',
-            description: t('weather.conditions.Rain'),
-            icon: isDay ? WeatherIconCode.RainDay : WeatherIconCode.RainNight,
-          }
-        : startHour < 16
-          ? {
-              id: WeatherConditionId.BrokenClouds,
-              main: 'Clouds',
-              description: t('weather.conditions.Clouds'),
-              icon: isDay ? WeatherIconCode.BrokenCloudsDay : WeatherIconCode.BrokenCloudsNight,
-            }
-          : {
-              id: WeatherConditionId.ClearSky,
-              main: 'Clear',
-              description: t('weather.conditions.Clear'),
-              icon: isDay ? WeatherIconCode.ClearSkyDay : WeatherIconCode.ClearSkyNight,
-            };
+    let condition: WeatherCondition;
+    switch (true) {
+      case startHour < 8:
+        condition = {
+          id: WeatherConditionId.HeavyIntensityRain,
+          main: 'Rain',
+          description: t('weather.conditions.Rain'),
+          icon: isDay ? WeatherIconCode.RainDay : WeatherIconCode.RainNight,
+        };
+        break;
+      case startHour < 16:
+        condition = {
+          id: WeatherConditionId.BrokenClouds,
+          main: 'Clouds',
+          description: t('weather.conditions.Clouds'),
+          icon: isDay ? WeatherIconCode.BrokenCloudsDay : WeatherIconCode.BrokenCloudsNight,
+        };
+        break;
+      default:
+        condition = {
+          id: WeatherConditionId.ClearSky,
+          main: 'Clear',
+          description: t('weather.conditions.Clear'),
+          icon: isDay ? WeatherIconCode.ClearSkyDay : WeatherIconCode.ClearSkyNight,
+        };
+    }
 
     return {
       date: hour,
