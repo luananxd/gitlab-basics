@@ -9,25 +9,28 @@ import HourlyForecastList from '@components/weather/HourlyForecastList.vue';
 import PrimaryWeatherCard from '@components/weather/PrimaryWeatherCard.vue';
 import WeatherSettings from '@components/weather/WeatherSettings.vue';
 
+import { MEASUREMENT_SYSTEMS } from '@/constants/units';
+import { useMeasurementSystem } from '@/hooks/useMeasurementSystem';
 import {
-  convertDistance,
-  convertSpeed,
-  convertTemperature,
+  fahrenheitToKelvin,
   formatNumber,
   formatPercentage,
   formatUnit,
-  MEASUREMENT_SYSTEMS,
+  kelvinToCelsius,
+  kelvinToFahrenheit,
+  metersPerSecondToMilesPerHour,
+  metersToKilometers,
+  metersToMiles,
 } from '@/libs/units';
 
-import type { MeasurementSystem } from '@/libs/units';
 import type { DailyForecast, HourlyForecast, WeatherCondition } from '@/types/weather';
 
 const { t, locale } = useI18n();
+const { measurementSystem, changeMeasurementSystem } = useMeasurementSystem();
+
 const date = new Date();
 const selectedDate = ref(date);
-const measurementSystem = ref<MeasurementSystem>('imperial');
 const location = ref('new-york');
-const units = computed(() => MEASUREMENT_SYSTEMS[measurementSystem.value]);
 
 // Demonstration values use OpenWeather's standard units (K, m/s, m, hPa).
 const baseWeather = {
@@ -45,7 +48,7 @@ const baseWeather = {
 const forecastDays = [92, 97, 112, 87, 103, 97, 98].map((temperature, index) => {
   const day = new Date(date);
   day.setDate(day.getDate() + index);
-  const kelvin = convertTemperature(temperature, 'fahrenheit', 'kelvin');
+  const kelvin = fahrenheitToKelvin(temperature);
 
   return {
     date: day,
@@ -58,6 +61,11 @@ const forecastDays = [92, 97, 112, 87, 103, 97, 98].map((temperature, index) => 
     hourlyTemperatures: Array.from({ length: 24 }, (_, hour) => kelvin + 3 * Math.sin(((hour - 8) * Math.PI) / 12)),
   };
 });
+
+const units = computed(() => MEASUREMENT_SYSTEMS[measurementSystem.value]);
+const convertKelvinTemperature = computed(() =>
+  measurementSystem.value === 'imperial' ? kelvinToFahrenheit : kelvinToCelsius,
+);
 const selectedForecast = computed(
   () => forecastDays.find((day) => day.date.getTime() === selectedDate.value.getTime()) ?? forecastDays[0],
 );
@@ -72,12 +80,12 @@ const dailyWeather = computed<DailyForecast[]>(() =>
         description: t('weather.conditions.heavyRain'),
         icon: '10d',
       },
-      temperature: formatUnit(
-        convertTemperature(day.weather.temperature, 'kelvin', units.value.temperature),
-        units.value.temperature,
-        locale.value,
-        0,
-      ),
+      temperature: formatUnit({
+        value: convertKelvinTemperature.value(day.weather.temperature),
+        unit: units.value.temperature,
+        language: locale.value,
+        fractionDigits: 0,
+      }),
     },
   })),
 );
@@ -96,24 +104,43 @@ const weatherData = computed(() => {
       description: t('weather.conditions.heavyRain'),
       icon: '10n',
     } satisfies WeatherCondition,
-    temperature: formatUnit(
-      convertTemperature(weather.temperature, 'kelvin', temperatureUnit),
-      temperatureUnit,
+    temperature: formatUnit({
+      value: convertKelvinTemperature.value(weather.temperature),
+      unit: temperatureUnit,
       language,
-      0,
-    ),
-    feelsLike: formatUnit(
-      convertTemperature(weather.feelsLike, 'kelvin', temperatureUnit),
-      temperatureUnit,
+      fractionDigits: 0,
+    }),
+    feelsLike: formatUnit({
+      value: convertKelvinTemperature.value(weather.feelsLike),
+      unit: temperatureUnit,
       language,
-      0,
-    ),
-    windSpeed: formatUnit(convertSpeed(weather.windSpeed, 'meter-per-second', speedUnit), speedUnit, language, 1),
+      fractionDigits: 0,
+    }),
+    windSpeed: formatUnit({
+      value:
+        measurementSystem.value === 'imperial' ? metersPerSecondToMilesPerHour(weather.windSpeed) : weather.windSpeed,
+      unit: speedUnit,
+      language,
+      fractionDigits: 1,
+    }),
     humidity: formatPercentage(weather.humidity, language),
-    visibility: formatUnit(convertDistance(weather.visibility, 'meter', distanceUnit), distanceUnit, language, 0),
-    pressure: `${formatNumber(weather.pressure, language, 0)} ${t('units.hectopascal')}`,
-    uvIndex: `${formatNumber(weather.uvIndex, language, 0)} ${t('units.uv')}`,
-    dewPoint: formatUnit(convertTemperature(weather.dewPoint, 'kelvin', temperatureUnit), temperatureUnit, language, 0),
+    visibility: formatUnit({
+      value:
+        measurementSystem.value === 'imperial'
+          ? metersToMiles(weather.visibility)
+          : metersToKilometers(weather.visibility),
+      unit: distanceUnit,
+      language,
+      fractionDigits: 0,
+    }),
+    pressure: `${formatNumber({ value: weather.pressure, language, fractionDigits: 0 })} ${t('units.hectopascal')}`,
+    uvIndex: `${formatNumber({ value: weather.uvIndex, language, fractionDigits: 0 })} ${t('units.uv')}`,
+    dewPoint: formatUnit({
+      value: convertKelvinTemperature.value(weather.dewPoint),
+      unit: temperatureUnit,
+      language,
+      fractionDigits: 0,
+    }),
   };
 });
 
@@ -134,12 +161,12 @@ const hourlyWeather = computed<HourlyForecast[]>(() => {
       date: hour,
       weatherData: {
         condition,
-        temperature: formatUnit(
-          convertTemperature(temperature, 'kelvin', units.value.temperature),
-          units.value.temperature,
-          locale.value,
-          0,
-        ),
+        temperature: formatUnit({
+          value: convertKelvinTemperature.value(temperature),
+          unit: units.value.temperature,
+          language: locale.value,
+          fractionDigits: 0,
+        }),
         precipitationProbability: formatPercentage(100, locale.value),
       },
     };
@@ -163,7 +190,11 @@ const hourlyWeather = computed<HourlyForecast[]>(() => {
         </BaseCard>
       </div>
     </div>
-    <WeatherSettings v-model:measurement-system="measurementSystem" v-model:location="location" />
+    <WeatherSettings
+      v-model:location="location"
+      :measurement-system="measurementSystem"
+      @update:measurement-system="changeMeasurementSystem"
+    />
   </MainLayout>
 </template>
 

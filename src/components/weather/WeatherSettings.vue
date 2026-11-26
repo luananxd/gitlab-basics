@@ -15,9 +15,18 @@ import BaseSelect from '@components/shared/BaseSelect.vue';
 import { useLanguage } from '@/hooks/useLanguage';
 import { getDemoLocationOptions } from '@/libs/locations';
 
-import type { MeasurementSystem } from '@/libs/units';
+import type { MeasurementSystem } from '@/types/units';
 
-const measurementSystem = defineModel<MeasurementSystem>('measurementSystem', { required: true });
+type Props = {
+  measurementSystem: MeasurementSystem;
+};
+
+type Emits = {
+  'update:measurementSystem': [value: string];
+};
+
+const props = defineProps<Props>();
+const emit = defineEmits<Emits>();
 const location = defineModel<string>('location', { required: true });
 
 const { t } = useI18n();
@@ -40,12 +49,6 @@ const unitOptions = computed(() => [
   { value: 'international', label: t('settings.international') },
   { value: 'imperial', label: t('settings.imperial') },
 ]);
-
-function changeMeasurementSystem(value: string | number | undefined) {
-  if (value !== 'international' && value !== 'imperial') return;
-
-  measurementSystem.value = value;
-}
 </script>
 
 <template>
@@ -62,11 +65,11 @@ function changeMeasurementSystem(value: string | number | undefined) {
         />
         <BaseSelect
           class="weather-settings__units"
-          :model-value="measurementSystem"
+          :model-value="props.measurementSystem"
           :options="unitOptions"
           :aria-label="t('settings.units')"
           icon="temperature"
-          @update:model-value="changeMeasurementSystem"
+          @update:model-value="emit('update:measurementSystem', $event)"
         />
         <BaseSelect
           :model-value="locale"
