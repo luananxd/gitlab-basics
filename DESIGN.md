@@ -47,7 +47,7 @@ responsive boundaries.
 | Colors, spacing, elevation, radii, shared type sizes | [tokens.css](src/assets/styles/tokens.css)                                                   |
 | Text styles and font faces                           | [typography.css](src/assets/styles/typography.css), [fonts.css](src/assets/styles/fonts.css) |
 | Responsive boundaries                                | [breakpoints.css](src/assets/styles/breakpoints.css)                                         |
-| Shared dropdown presentation                         | [dropdown.css](src/assets/styles/dropdown.css)                                               |
+| Shared dropdown presentation                         | [BaseSelect.vue](src/components/shared/BaseSelect.vue), [BaseAutocomplete.vue](src/components/shared/BaseAutocomplete.vue) |
 | Application shell                                    | [MainLayout.vue](src/components/layouts/MainLayout.vue)                                      |
 | Shared UI primitives                                 | [Shared components](src/components/shared/)                                                  |
 | Weather-specific composition and cards               | [Weather components](src/components/weather/)                                                |

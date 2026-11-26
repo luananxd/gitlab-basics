@@ -2,7 +2,6 @@
 import { ElAutocomplete } from 'element-plus';
 import { computed, ref, watch } from 'vue';
 import 'element-plus/es/components/autocomplete/style/css';
-import '@/assets/styles/dropdown.css';
 
 import BaseIcon from './BaseIcon.vue';
 
@@ -76,7 +75,7 @@ function restoreSelection() {
       :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 4] } }] }"
       :select-when-unmatched="false"
       fit-input-width
-      popper-class="base-dropdown-popper base-autocomplete__popper"
+      popper-class="base-autocomplete__popper"
       @select="select"
       @blur="restoreSelection"
     >
@@ -153,6 +152,91 @@ function restoreSelection() {
 </style>
 
 <style>
+/* The menu is teleported to body, so its styles are global. */
+.base-autocomplete__popper.el-popper.is-pure {
+  --el-color-primary: var(--color-primary-100);
+  --el-text-color-regular: var(--color-text-main-100);
+
+  padding: 0;
+  border: 0;
+  border-radius: var(--rounding-base);
+  background: var(--color-surface-main-100);
+  box-shadow:
+    0 3px 6px -2px var(--color-shadow-35),
+    0 2px 4px var(--color-shadow-35);
+  font-family: 'Roboto', 'Helvetica', sans-serif;
+}
+
+.base-autocomplete__popper .el-autocomplete-suggestion__list {
+  padding: var(--space-8) 0;
+}
+
+.base-autocomplete__popper .el-autocomplete-suggestion__wrap {
+  max-height: 17.5rem;
+  padding: 0;
+}
+
+.base-autocomplete__popper .base-dropdown-option {
+  --menu-state-opacity: 0;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  inline-size: 100%;
+  min-height: var(--space-48);
+  height: auto;
+  padding: var(--space-12) var(--space-16);
+  background: transparent;
+  color: var(--color-text-main-100);
+  font-size: var(--font-base-size);
+  font-weight: 400;
+  line-height: var(--font-base-line);
+  text-align: start;
+}
+
+.base-autocomplete__popper .base-dropdown-option::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--color-primary-100);
+  opacity: var(--menu-state-opacity);
+  pointer-events: none;
+  content: '';
+}
+
+.base-autocomplete__popper .base-dropdown-option.is-selected {
+  --menu-state-opacity: 0.12;
+
+  color: var(--color-primary-100);
+  font-weight: 500;
+}
+
+.base-autocomplete__popper .base-dropdown-option.is-hovering,
+.base-autocomplete__popper .base-dropdown-option:hover,
+.base-autocomplete__popper .highlighted > .base-dropdown-option {
+  --menu-state-opacity: 0.08;
+
+  background: transparent;
+}
+
+.base-autocomplete__popper .base-dropdown-option.is-selected.is-hovering,
+.base-autocomplete__popper .base-dropdown-option.is-selected:hover,
+.base-autocomplete__popper .highlighted > .base-dropdown-option.is-selected {
+  --menu-state-opacity: 0.16;
+}
+
+.base-autocomplete__popper .base-dropdown-option:active:not(.is-disabled) {
+  --menu-state-opacity: 0.2;
+}
+
+.base-autocomplete__popper .base-dropdown-option.is-disabled {
+  --menu-state-opacity: 0;
+
+  color: var(--color-text-main-100);
+  opacity: 0.38;
+}
+
 .base-autocomplete__popper .el-autocomplete-suggestion__list li {
   padding: 0;
 }

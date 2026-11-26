@@ -2,7 +2,6 @@
 import { ElOption, ElSelect } from 'element-plus';
 import { h } from 'vue';
 import 'element-plus/es/components/select/style/css';
-import '@/assets/styles/dropdown.css';
 
 import BaseIcon from './BaseIcon.vue';
 
@@ -46,7 +45,7 @@ const triggerIcon = () => h(BaseIcon, { name: 'dropdown-trigger' });
     :class="`base-select--${props.variant}`"
     :placeholder="props.placeholder"
     :suffix-icon="props.showTrigger ? triggerIcon : ''"
-    :popper-class="`base-dropdown-popper base-select__popper ${props.popperClass}`"
+    :popper-class="`base-select__popper ${props.popperClass}`"
     :multiple="false"
     :clearable="false"
     :show-arrow="false"
@@ -149,5 +148,98 @@ const triggerIcon = () => h(BaseIcon, { name: 'dropdown-trigger' });
 
 .base-select--colored .base-select__icon {
   color: var(--color-primary-100);
+}
+</style>
+
+<style>
+/* The menu is teleported to body, so its styles are global. */
+.base-select__popper.el-popper.is-pure {
+  --el-color-primary: var(--color-primary-100);
+  --el-text-color-regular: var(--color-text-main-100);
+
+  padding: 0;
+  border: 0;
+  border-radius: var(--rounding-base);
+  background: var(--color-surface-main-100);
+  box-shadow:
+    0 3px 6px -2px var(--color-shadow-35),
+    0 2px 4px var(--color-shadow-35);
+  font-family: 'Roboto', 'Helvetica', sans-serif;
+}
+
+.base-select__popper .el-select-dropdown__list {
+  padding: var(--space-8) 0;
+}
+
+.base-select__popper .el-select-dropdown__wrap {
+  max-height: 17.5rem;
+  padding: 0;
+}
+
+.base-select__popper .base-dropdown-option {
+  --menu-state-opacity: 0;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  inline-size: 100%;
+  min-height: var(--space-48);
+  height: auto;
+  padding: var(--space-12) var(--space-16);
+  background: transparent;
+  color: var(--color-text-main-100);
+  font-size: var(--font-base-size);
+  font-weight: 400;
+  line-height: var(--font-base-line);
+  text-align: start;
+}
+
+.base-select__popper .base-dropdown-option::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--color-primary-100);
+  opacity: var(--menu-state-opacity);
+  pointer-events: none;
+  content: '';
+}
+
+.base-select__popper .base-dropdown-option.is-selected {
+  --menu-state-opacity: 0.12;
+
+  color: var(--color-primary-100);
+  font-weight: 500;
+}
+
+.base-select__popper .base-dropdown-option.is-hovering,
+.base-select__popper .base-dropdown-option:hover {
+  --menu-state-opacity: 0.08;
+
+  background: transparent;
+}
+
+.base-select__popper .base-dropdown-option.is-selected.is-hovering,
+.base-select__popper .base-dropdown-option.is-selected:hover {
+  --menu-state-opacity: 0.16;
+}
+
+.base-select__popper .base-dropdown-option:active:not(.is-disabled) {
+  --menu-state-opacity: 0.2;
+}
+
+.base-select__popper .base-dropdown-option.is-disabled {
+  --menu-state-opacity: 0;
+
+  color: var(--color-text-main-100);
+  opacity: 0.38;
+}
+
+.base-select__popper .el-select-dropdown__empty,
+.base-select__popper .el-select-dropdown__loading {
+  padding: var(--space-16);
+  color: var(--color-text-secondary-100);
+  font-size: var(--font-base-size);
+  line-height: var(--font-base-line);
 }
 </style>
