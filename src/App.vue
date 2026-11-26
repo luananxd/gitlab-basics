@@ -85,12 +85,7 @@ const dailyWeather = computed<DailyForecast[]>(() =>
         description: t('weather.conditions.Rain'),
         icon: WeatherIconCode.RainDay,
       },
-      temperature: formatUnit({
-        value: convertKelvinTemperature.value(day.weather.temperature),
-        unit: units.value.temperature,
-        language: locale.value,
-        fractionDigits: 0,
-      }),
+      temperature: formatTemperature(day.weather.temperature),
     },
   })),
 );
@@ -98,9 +93,6 @@ const dailyWeather = computed<DailyForecast[]>(() =>
 const weatherData = computed(() => {
   const weather = selectedForecast.value.weather;
   const language = locale.value;
-  const temperatureUnit = units.value.temperature;
-  const speedUnit = units.value.windSpeed;
-  const distanceUnit = units.value.distance;
   const period: DayPeriod = 'night';
 
   return {
@@ -111,22 +103,12 @@ const weatherData = computed(() => {
       description: t('weather.conditions.Rain'),
       icon: WeatherIconCode.RainNight,
     } satisfies WeatherCondition,
-    temperature: formatUnit({
-      value: convertKelvinTemperature.value(weather.temperature),
-      unit: temperatureUnit,
-      language,
-      fractionDigits: 0,
-    }),
-    feelsLike: formatUnit({
-      value: convertKelvinTemperature.value(weather.feelsLike),
-      unit: temperatureUnit,
-      language,
-      fractionDigits: 0,
-    }),
+    temperature: formatTemperature(weather.temperature),
+    feelsLike: formatTemperature(weather.feelsLike),
     windSpeed: formatUnit({
       value:
         measurementSystem.value === 'imperial' ? metersPerSecondToMilesPerHour(weather.windSpeed) : weather.windSpeed,
-      unit: speedUnit,
+      unit: units.value.windSpeed,
       language,
       fractionDigits: 1,
     }),
@@ -136,18 +118,13 @@ const weatherData = computed(() => {
         measurementSystem.value === 'imperial'
           ? metersToMiles(weather.visibility)
           : metersToKilometers(weather.visibility),
-      unit: distanceUnit,
+      unit: units.value.distance,
       language,
       fractionDigits: 0,
     }),
     pressure: `${formatNumber({ value: weather.pressure, language, fractionDigits: 0 })} ${t('units.hectopascal')}`,
     uvIndex: `${formatNumber({ value: weather.uvIndex, language, fractionDigits: 0 })} ${t('units.uv')}`,
-    dewPoint: formatUnit({
-      value: convertKelvinTemperature.value(weather.dewPoint),
-      unit: temperatureUnit,
-      language,
-      fractionDigits: 0,
-    }),
+    dewPoint: formatTemperature(weather.dewPoint),
   };
 });
 
@@ -188,17 +165,21 @@ const hourlyWeather = computed<HourlyForecast[]>(() => {
       weatherData: {
         period: isDay ? 'day' : 'night',
         condition,
-        temperature: formatUnit({
-          value: convertKelvinTemperature.value(temperature),
-          unit: units.value.temperature,
-          language: locale.value,
-          fractionDigits: 0,
-        }),
+        temperature: formatTemperature(temperature),
         precipitationProbability: formatPercentage(100, locale.value),
       },
     };
   });
 });
+
+function formatTemperature(kelvin: number): string {
+  return formatUnit({
+    value: convertKelvinTemperature.value(kelvin),
+    unit: units.value.temperature,
+    language: locale.value,
+    fractionDigits: 0,
+  });
+}
 </script>
 
 <template>
