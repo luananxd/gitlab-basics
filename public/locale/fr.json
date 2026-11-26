@@ -38,5 +38,19 @@
     "imperial": "Impérial",
     "language": "Langue"
   },
+  "information": {
+    "help": "Aide",
+    "title": "Informations",
+    "description": "Weathever est une application météo minimaliste.",
+    "projectLicense": "Licence du projet",
+    "licenseNotice": "Le code source est disponible sous licence MIT. Les ressources et services tiers conservent leurs propres licences et conditions.",
+    "credits": "Sources et remerciements",
+    "font": "Police",
+    "icons": "Icônes",
+    "weather": "Service météo",
+    "apiTerms": "Documentation et licence de l’API",
+    "weatherNotice": "Le projet utilise le format de données de l’API OpenWeather. Les prévisions affichent actuellement des données de démonstration ; les requêtes réelles à l’API ne sont pas encore activées.",
+    "close": "Fermer"
+  },
   "units": { "hectopascal": "hPa", "uv": "UV" }
 }

@@ -1,4 +1,15 @@
 <script lang="ts" setup>
+import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+import BaseIcon from '@components/shared/BaseIcon.vue';
+
+import ProjectInformationDialog from './ProjectInformationDialog.vue';
+
+const { t } = useI18n();
+
+const informationOpen = ref(false);
+
 const CURRENT_YEAR = new Date().getFullYear();
 
 const CONTACT_LINKS = [
@@ -22,6 +33,16 @@ const CONTACT_LINKS = [
     <header class="header">
       <div class="header__wrapper">
         <img class="header__logo" src="@images/logo.svg" alt="Weathever" width="115" height="28" loading="lazy" />
+        <button
+          class="header__help"
+          type="button"
+          :aria-label="t('information.help')"
+          :title="t('information.help')"
+          aria-haspopup="dialog"
+          @click="informationOpen = true"
+        >
+          <BaseIcon name="help" />
+        </button>
       </div>
     </header>
 
@@ -42,6 +63,8 @@ const CONTACT_LINKS = [
         </ul>
       </div>
     </footer>
+
+    <ProjectInformationDialog v-model="informationOpen" />
   </div>
 </template>
 
@@ -117,6 +140,26 @@ const CONTACT_LINKS = [
   width: 100%;
   max-width: var(--container-max-width);
   margin-inline: auto;
+}
+
+.header__help {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--space-32);
+  block-size: var(--space-32);
+  border: 0;
+  border-radius: var(--rounding-round);
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-alt-100);
+  font-size: var(--space-32);
+  cursor: pointer;
+}
+
+.header__help:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: var(--space-4);
 }
 
 @media (--tablet) {

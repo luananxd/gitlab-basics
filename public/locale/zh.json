@@ -38,5 +38,19 @@
     "imperial": "英制",
     "language": "语言"
   },
+  "information": {
+    "help": "帮助",
+    "title": "项目信息",
+    "description": "Weathever 是一款极简天气应用。",
+    "projectLicense": "项目许可证",
+    "licenseNotice": "源代码采用 MIT 许可证。第三方资源和服务仍受其各自的许可证和使用条款约束。",
+    "credits": "来源与致谢",
+    "font": "字体",
+    "icons": "图标",
+    "weather": "天气服务",
+    "apiTerms": "API 文档与许可说明",
+    "weatherNotice": "本项目采用 OpenWeather API 数据格式。目前天气预报显示的是演示数据，尚未接入实时 API 请求。",
+    "close": "关闭"
+  },
   "units": { "hectopascal": "百帕", "uv": "UV" }
 }

@@ -38,6 +38,20 @@
     "imperial": "Imperial",
     "language": "Language"
   },
+  "information": {
+    "help": "Help",
+    "title": "Information",
+    "description": "Weathever is a minimal weather application.",
+    "projectLicense": "Project license",
+    "licenseNotice": "The source code is available under the MIT license. Third-party assets and services retain their own licenses and terms.",
+    "credits": "Sources and credits",
+    "font": "Font",
+    "icons": "Icons",
+    "weather": "Weather service",
+    "apiTerms": "API documentation and licensing",
+    "weatherNotice": "The project uses the OpenWeather API data format. The forecast currently displays demonstration data; live API requests are not connected yet.",
+    "close": "Close"
+  },
   "units": {
     "hectopascal": "hPa",
     "uv": "UV"
