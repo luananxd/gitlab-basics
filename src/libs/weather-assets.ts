@@ -10,22 +10,22 @@ const illustrations = import.meta.glob<ResponsiveImage>('/src/assets/images/weat
   query: '?responsive',
 });
 
-const ILLUSTRATION_NAMES: Record<WeatherType, Record<DayPeriod, string>> = {
-  Thunderstorm: { day: 'day-thunderstorm', night: 'night-thunderstorm' },
-  Drizzle: { day: 'day-drizzle', night: 'night-drizzle' },
-  Rain: { day: 'day-rain', night: 'night-rain' },
-  Snow: { day: 'day-snow', night: 'night-snow' },
-  Mist: { day: 'day-mist', night: 'night-mist' },
-  Smoke: { day: 'day-smoke', night: 'night-smoke' },
-  Haze: { day: 'day-daze', night: 'night-daze' },
-  Dust: { day: 'day-dust', night: 'night-dust' },
-  Fog: { day: 'day-fog', night: 'night-fog' },
-  Sand: { day: 'day-sand', night: 'night-sand' },
-  Ash: { day: 'day-ash', night: 'night-ash' },
-  Squall: { day: 'day-squall', night: 'night-squall' },
-  Tornado: { day: 'day-tornado', night: 'night-tornado' },
-  Clear: { day: 'day-clear', night: 'night-clear' },
-  Clouds: { day: 'day-clouds', night: 'night-clouds' },
+const ILLUSTRATION_NAMES: Record<WeatherType, string> = {
+  Thunderstorm: 'thunderstorm',
+  Drizzle: 'drizzle',
+  Rain: 'rain',
+  Snow: 'snow',
+  Mist: 'mist',
+  Smoke: 'smoke',
+  Haze: 'daze',
+  Dust: 'dust',
+  Fog: 'fog',
+  Sand: 'sand',
+  Ash: 'ash',
+  Squall: 'squall',
+  Tornado: 'tornado',
+  Clear: 'clear',
+  Clouds: 'clouds',
 };
 
 /**
@@ -37,7 +37,7 @@ const ILLUSTRATION_NAMES: Record<WeatherType, Record<DayPeriod, string>> = {
  * @returns AVIF, WebP, and JPEG sources, or undefined if no matching image is available.
  */
 export function getWeatherIllustration(weatherType: WeatherType, period: DayPeriod): ResponsiveImage | undefined {
-  const name = ILLUSTRATION_NAMES[weatherType][period];
+  const name = `${period}-${ILLUSTRATION_NAMES[weatherType]}`;
 
   return illustrations[`/src/assets/images/weather/${name}.png`];
 }
