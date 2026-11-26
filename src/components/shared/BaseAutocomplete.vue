@@ -22,9 +22,11 @@ type Suggestion = { value: string; id: string };
 
 const props = withDefaults(defineProps<Props>(), { placeholder: '', icon: 'location' });
 const model = defineModel<string>({ required: true });
+
 const query = ref('');
-const selectedLabel = computed(() => props.options.find((option) => option.value === model.value)?.label ?? '');
 const noResults = ref(false);
+
+const selectedLabel = computed(() => props.options.find((option) => option.value === model.value)?.label ?? '');
 
 watch(
   selectedLabel,

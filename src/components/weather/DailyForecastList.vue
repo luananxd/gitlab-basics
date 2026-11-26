@@ -16,6 +16,7 @@ type Emits = {
 
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
+
 const { t } = useI18n();
 
 function keepFocusedDayVisible(event: FocusEvent) {

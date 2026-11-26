@@ -6,19 +6,20 @@ type Props = {
 };
 
 const props = defineProps<Props>();
+
 const viewport = ref<HTMLElement | null>(null);
 const content = ref<HTMLElement | null>(null);
 const canScrollLeft = ref(false);
 const canScrollRight = ref(false);
 let observer: ResizeObserver | undefined;
 
-/** Определяет физические края содержимого, одинаково для LTR и RTL. */
+/** Detects the physical content edges consistently in LTR and RTL layouts. */
 function updateOverflow() {
   if (!viewport.value || !content.value) return;
 
   const outer = viewport.value.getBoundingClientRect();
   const inner = content.value.getBoundingClientRect();
-  // Допуск исключает мерцание градиентов из-за субпиксельного округления.
+  // The tolerance prevents gradient flicker caused by subpixel rounding.
   canScrollLeft.value = inner.left < outer.left - 1;
   canScrollRight.value = inner.right > outer.right + 1;
 }
