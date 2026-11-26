@@ -5,8 +5,6 @@ import importX from 'eslint-plugin-import-x';
 import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
 
-import projectRules from './scripts/eslint-rules.js';
-
 configureVueProject({ allowComponentTypeUnsafety: false, scriptLangs: ['ts', 'js'] });
 
 export default defineConfigWithVueTs(
@@ -17,7 +15,7 @@ export default defineConfigWithVueTs(
   skipFormatting,
   {
     name: 'app/conventions',
-    plugins: { 'import-x': importX, project: projectRules },
+    plugins: { 'import-x': importX },
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {
       '@typescript-eslint/ban-ts-comment': [
