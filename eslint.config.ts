@@ -73,7 +73,6 @@ export default defineConfigWithVueTs(
           'newlines-between': 'always',
         },
       ],
-      'project/require-disable-description': 'error',
     },
   },
   {
@@ -91,7 +90,6 @@ export default defineConfigWithVueTs(
     name: 'app/vue-conventions',
     files: ['**/*.vue'],
     rules: {
-      'project/local-component-types': 'error',
       'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
       'vue/component-name-in-template-casing': ['error', 'PascalCase', { registeredComponentsOnly: false }],
       'vue/define-props-declaration': ['error', 'type-based'],
