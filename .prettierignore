@@ -5,4 +5,3 @@ coverage/
 package-lock.json
 assets/
 lessons/
-src/types/icons.ts

@@ -1,5 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": ["src/types/icons.ts"],
-  "ignoreBinaries": ["sips"]
+  "ignore": ["src/types/icons.ts"]
 }

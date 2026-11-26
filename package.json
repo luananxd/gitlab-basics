@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "vue-tsc -b && vite build && npm run icons:format",
     "preview": "vite preview",
     "type-check": "vue-tsc -b",
     "lint": "eslint . --max-warnings 0",
@@ -15,7 +15,8 @@
     "dead-code": "knip",
     "dead-code:fix": "knip --fix --allow-remove-files --format",
     "check": "npm run lint && npm run format:check && npm run type-check && npm run dead-code",
-    "images:optimize": "node scripts/optimize-weather-images.mjs"
+    "images:optimize": "vite build && npm run icons:format",
+    "icons:format": "prettier --write src/types/icons.ts"
   },
   "dependencies": {
     "element-plus": "^2.14.8",
@@ -42,8 +43,9 @@
     "postcss-import": "^17.0.1",
     "prettier": "3.10.1",
     "typescript": "~6.0.3",
-    "typescript-eslint": "8.74.0",
     "vite": "^8.3.6",
+    "vite-imagetools": "^12.0.2",
+    "vite-plugin-watch": "^0.3.1",
     "vue-tsc": "^3.3.14"
   }
 }
