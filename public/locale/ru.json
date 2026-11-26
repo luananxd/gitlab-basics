@@ -24,8 +24,7 @@
     "units": "Система единиц измерения",
     "international": "Международная",
     "imperial": "Имперская",
-    "language": "Язык",
-    "languageError": "Не удалось загрузить язык. Попробуйте ещё раз."
+    "language": "Язык"
   },
   "units": {
     "hectopascal": "гПа",

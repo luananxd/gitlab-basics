@@ -24,8 +24,7 @@
     "units": "نظام القياس",
     "international": "الدولي",
     "imperial": "الإمبراطوري",
-    "language": "اللغة",
-    "languageError": "تعذر تحميل هذه اللغة. يرجى المحاولة مجددًا."
+    "language": "اللغة"
   },
   "units": { "hectopascal": "هكتوباسكال", "uv": "UV" }
 }

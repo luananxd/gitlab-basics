@@ -24,8 +24,7 @@
     "units": "计量单位制",
     "international": "国际单位制",
     "imperial": "英制",
-    "language": "语言",
-    "languageError": "无法加载此语言，请重试。"
+    "language": "语言"
   },
   "units": { "hectopascal": "百帕", "uv": "UV" }
 }

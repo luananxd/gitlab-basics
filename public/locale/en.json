@@ -24,8 +24,7 @@
     "units": "Measurement system",
     "international": "International",
     "imperial": "Imperial",
-    "language": "Language",
-    "languageError": "Could not load this language. Please try again."
+    "language": "Language"
   },
   "units": {
     "hectopascal": "hPa",

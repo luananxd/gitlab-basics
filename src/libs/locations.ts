@@ -1,4 +1,4 @@
-import type { Language } from '@/libs/i18n';
+import type { Language } from '@/types/language';
 
 type DemoLocation = {
   id: string;
@@ -20,11 +20,11 @@ const DEMO_LOCATIONS: DemoLocation[] = [
 ];
 
 /**
- * Возвращает локализованные демоподсказки городов без сетевых запросов.
- * Поиск учитывает названия на всех поддерживаемых языках.
+ * Returns localized demo city suggestions without network requests.
+ * Search aliases include city names in every supported language.
  *
- * @param language Язык подписей в списке.
- * @returns Подсказки со стабильными идентификаторами и поисковыми псевдонимами.
+ * @param language Language used for suggestion labels.
+ * @returns Suggestions with stable identifiers and search aliases.
  */
 export function getDemoLocationOptions(language: Language) {
   return DEMO_LOCATIONS.map((location) => ({

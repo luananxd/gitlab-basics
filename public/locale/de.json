@@ -24,8 +24,7 @@
     "units": "Maßsystem",
     "international": "International",
     "imperial": "Imperial",
-    "language": "Sprache",
-    "languageError": "Diese Sprache konnte nicht geladen werden. Bitte erneut versuchen."
+    "language": "Sprache"
   },
   "units": { "hectopascal": "hPa", "uv": "UV" }
 }

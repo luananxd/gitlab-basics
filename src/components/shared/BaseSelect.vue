@@ -12,7 +12,7 @@ defineOptions({ inheritAttrs: false });
 
 type Props = {
   options: readonly {
-    value: string | number;
+    value: string;
     label: string;
     disabled?: boolean;
   }[];
@@ -33,7 +33,7 @@ const props = withDefaults(defineProps<Props>(), {
   popperClass: '',
 });
 
-const model = defineModel<string | number>();
+const model = defineModel<string>({ required: true });
 
 const triggerIcon = () => h(BaseIcon, { name: 'dropdown-trigger' });
 </script>

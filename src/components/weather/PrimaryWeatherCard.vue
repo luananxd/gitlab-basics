@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 
 import IconText from '@components/shared/IconText.vue';
 
-import { formatDate, formatDayLabel, formatISODateTime } from '@/libs/dates';
+import { formatDayOfMonthAndMonth, formatISODateTime, formatRelativeDayOrWeekday } from '@/libs/dates';
 import { splitTemperature } from '@/libs/units';
 import { getWeatherIcon, getWeatherIllustration } from '@/libs/weather';
 
@@ -37,8 +37,10 @@ const dateTime = computed(() => {
 const illustration = computed(() => getWeatherIllustration(props.weatherData.condition));
 const weatherIcon = computed(() => getWeatherIcon(props.weatherData.condition));
 const temperature = computed(() => splitTemperature(props.weatherData.temperature));
-const dateLabel = computed(() => formatDate(props.date, locale.value));
-const dayLabel = computed(() => formatDayLabel(props.date, new Date(), locale.value));
+const dateLabel = computed(() => formatDayOfMonthAndMonth(props.date, locale.value));
+const dayLabel = computed(() =>
+  formatRelativeDayOrWeekday({ date: props.date, referenceDate: new Date(), language: locale.value }),
+);
 
 const stats = computed(
   () =>

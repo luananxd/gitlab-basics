@@ -6,26 +6,24 @@ import en from 'element-plus/es/locale/lang/en';
 import fr from 'element-plus/es/locale/lang/fr';
 import ru from 'element-plus/es/locale/lang/ru';
 import zh from 'element-plus/es/locale/lang/zh-cn';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import BaseAutocomplete from '@components/shared/BaseAutocomplete.vue';
 import BaseSelect from '@components/shared/BaseSelect.vue';
 
-import { getLanguage, setLanguage, SUPPORTED_LANGUAGES } from '@/libs/i18n';
+import { useLanguage } from '@/hooks/useLanguage';
 import { getDemoLocationOptions } from '@/libs/locations';
 
 import type { MeasurementSystem } from '@/libs/units';
 
 const measurementSystem = defineModel<MeasurementSystem>('measurementSystem', { required: true });
 const location = defineModel<string>('location', { required: true });
-const { locale, t } = useI18n();
-const language = ref<string | number>(locale.value);
-const pending = ref(false);
-const languageError = ref('');
+
+const { t } = useI18n();
+const { locale, setLanguage } = useLanguage();
+
 const elementLocales = { en, fr, de, ar, zh, ru };
-const elementLocale = computed(() => elementLocales[getLanguage([locale.value])]);
-const locationOptions = computed(() => getDemoLocationOptions(getLanguage([locale.value])));
 
 const languageOptions = [
   { value: 'en', label: 'English' },
@@ -36,30 +34,12 @@ const languageOptions = [
   { value: 'zh', label: '中文' },
 ];
 
+const elementLocale = computed(() => elementLocales[locale.value]);
+const locationOptions = computed(() => getDemoLocationOptions(locale.value));
 const unitOptions = computed(() => [
   { value: 'international', label: t('settings.international') },
   { value: 'imperial', label: t('settings.imperial') },
 ]);
-
-watch(locale, (value) => {
-  language.value = value;
-});
-
-async function changeLanguage(value: string | number | undefined) {
-  const supported = SUPPORTED_LANGUAGES.find((language) => language === value);
-  if (!supported || supported === locale.value) return;
-
-  pending.value = true;
-  languageError.value = '';
-  try {
-    await setLanguage(supported);
-  } catch {
-    language.value = locale.value;
-    languageError.value = t('settings.languageError');
-  } finally {
-    pending.value = false;
-  }
-}
 
 function changeMeasurementSystem(value: string | number | undefined) {
   if (value !== 'international' && value !== 'imperial') return;
@@ -89,17 +69,12 @@ function changeMeasurementSystem(value: string | number | undefined) {
           @update:model-value="changeMeasurementSystem"
         />
         <BaseSelect
-          v-model="language"
+          :model-value="locale"
           class="weather-settings__language"
           :options="languageOptions"
           :aria-label="t('settings.language')"
-          :disabled="pending"
-          :aria-busy="pending"
-          @change="changeLanguage"
+          @update:model-value="setLanguage"
         />
-        <p v-if="languageError" class="weather-settings__error text text--secondary" role="alert">
-          {{ languageError }}
-        </p>
       </section>
     </div>
   </ElConfigProvider>
@@ -129,12 +104,6 @@ function changeMeasurementSystem(value: string | number | undefined) {
 
 .weather-settings__language {
   inline-size: 175px;
-}
-
-.weather-settings__error {
-  flex-basis: 100%;
-  margin: 0;
-  color: var(--color-text-main-100);
 }
 
 @container weather-settings (width < 770px) {
