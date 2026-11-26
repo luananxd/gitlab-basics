@@ -120,8 +120,10 @@ export type DailyForecast = {
   };
 };
 
+/** Three-hour period: date is the first hour and endDate is the last labeled hour (for example, 00–02). */
 export type HourlyForecast = {
   date: Date;
+  endDate: Date;
   weatherData: {
     period: DayPeriod;
     condition: WeatherCondition;

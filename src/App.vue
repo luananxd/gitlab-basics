@@ -45,8 +45,8 @@ const baseWeather = {
   dewPoint: 309.2611111111111,
 };
 
-// Each demo day owns its overview and all 24 hourly values.
-const forecastDays = [92, 97, 112, 87, 103, 97, 98].map((temperature, index) => {
+// Five demo days, each with eight three-hour forecast periods.
+const forecastDays = [92, 97, 112, 87, 103].map((temperature, index) => {
   const day = new Date(date);
   day.setDate(day.getDate() + index);
   const kelvin = fahrenheitToKelvin(temperature);
@@ -59,7 +59,10 @@ const forecastDays = [92, 97, 112, 87, 103, 97, 98].map((temperature, index) => 
       feelsLike: kelvin + (baseWeather.feelsLike - baseWeather.temperature),
       dewPoint: Math.min(kelvin, baseWeather.dewPoint),
     },
-    hourlyTemperatures: Array.from({ length: 24 }, (_, hour) => kelvin + 3 * Math.sin(((hour - 8) * Math.PI) / 12)),
+    hourlyTemperatures: Array.from(
+      { length: 8 },
+      (_, index) => kelvin + 3 * Math.sin(((index * 3 - 8) * Math.PI) / 12),
+    ),
   };
 });
 
@@ -151,8 +154,10 @@ const weatherData = computed(() => {
 const hourlyWeather = computed<HourlyForecast[]>(() => {
   return selectedForecast.value.hourlyTemperatures.map((temperature, index) => {
     const hour = new Date(selectedForecast.value.date);
-    const startHour = index;
+    const startHour = index * 3;
     hour.setHours(startHour, 0, 0, 0);
+    const endDate = new Date(hour);
+    endDate.setHours(startHour + 2);
     const isDay = startHour >= 6 && startHour < 18;
 
     const condition: WeatherCondition =
@@ -179,6 +184,7 @@ const hourlyWeather = computed<HourlyForecast[]>(() => {
 
     return {
       date: hour,
+      endDate,
       weatherData: {
         period: isDay ? 'day' : 'night',
         condition,

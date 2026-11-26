@@ -23,11 +23,18 @@ const dateTime = computed(() => {
 const hourLabel = computed(() => {
   return formatHour(props.date, locale.value);
 });
+
+const endDateTime = computed(() => formatISODateTime(props.endDate));
+const endHourLabel = computed(() => formatHour(props.endDate, locale.value));
 </script>
 
 <template>
   <div class="hour-card text">
-    <time class="hour-card__time" :datetime="dateTime">{{ hourLabel }}</time>
+    <span class="hour-card__time">
+      <time :datetime="dateTime">{{ hourLabel }}</time>
+      <span> – </span>
+      <time :datetime="endDateTime">{{ endHourLabel }}</time>
+    </span>
     <BaseIcon class="hour-card__icon" :name="weatherIcon" :label="props.weatherData.condition.description" />
     <div class="hour-card__details">
       <p class="hour-card__precipitation text text--secondary">
