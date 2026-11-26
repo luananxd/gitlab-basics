@@ -22,8 +22,9 @@ import {
   metersToKilometers,
   metersToMiles,
 } from '@/libs/units';
+import { WeatherConditionId, WeatherIconCode } from '@/types/weather';
 
-import type { DailyForecast, HourlyForecast, WeatherCondition } from '@/types/weather';
+import type { DailyForecast, DayPeriod, HourlyForecast, WeatherCondition } from '@/types/weather';
 
 const { t, locale } = useI18n();
 const { measurementSystem, changeMeasurementSystem } = useMeasurementSystem();
@@ -74,11 +75,12 @@ const dailyWeather = computed<DailyForecast[]>(() =>
   forecastDays.map((day) => ({
     date: day.date,
     weatherData: {
+      period: 'day',
       condition: {
-        id: 502,
+        id: WeatherConditionId.HeavyIntensityRain,
         main: 'Rain',
-        description: t('weather.conditions.heavyRain'),
-        icon: '10d',
+        description: t('weather.conditions.Rain'),
+        icon: WeatherIconCode.RainDay,
       },
       temperature: formatUnit({
         value: convertKelvinTemperature.value(day.weather.temperature),
@@ -96,13 +98,15 @@ const weatherData = computed(() => {
   const temperatureUnit = units.value.temperature;
   const speedUnit = units.value.windSpeed;
   const distanceUnit = units.value.distance;
+  const period: DayPeriod = 'night';
 
   return {
+    period,
     condition: {
-      id: 502,
+      id: WeatherConditionId.HeavyIntensityRain,
       main: 'Rain',
-      description: t('weather.conditions.heavyRain'),
-      icon: '10n',
+      description: t('weather.conditions.Rain'),
+      icon: WeatherIconCode.RainNight,
     } satisfies WeatherCondition,
     temperature: formatUnit({
       value: convertKelvinTemperature.value(weather.temperature),
@@ -147,19 +151,36 @@ const weatherData = computed(() => {
 const hourlyWeather = computed<HourlyForecast[]>(() => {
   return selectedForecast.value.hourlyTemperatures.map((temperature, index) => {
     const hour = new Date(selectedForecast.value.date);
-    hour.setHours(index, 0, 0, 0);
-    const period = index >= 6 && index < 18 ? 'd' : 'n';
+    const startHour = index;
+    hour.setHours(startHour, 0, 0, 0);
+    const isDay = startHour >= 6 && startHour < 18;
 
     const condition: WeatherCondition =
-      index < 8
-        ? { id: 502, main: 'Rain', description: t('weather.conditions.heavyRain'), icon: `10${period}` }
-        : index < 16
-          ? { id: 803, main: 'Clouds', description: t('weather.conditions.cloudy'), icon: `04${period}` }
-          : { id: 800, main: 'Clear', description: t('weather.conditions.clear'), icon: `01${period}` };
+      startHour < 8
+        ? {
+            id: WeatherConditionId.HeavyIntensityRain,
+            main: 'Rain',
+            description: t('weather.conditions.Rain'),
+            icon: isDay ? WeatherIconCode.RainDay : WeatherIconCode.RainNight,
+          }
+        : startHour < 16
+          ? {
+              id: WeatherConditionId.BrokenClouds,
+              main: 'Clouds',
+              description: t('weather.conditions.Clouds'),
+              icon: isDay ? WeatherIconCode.BrokenCloudsDay : WeatherIconCode.BrokenCloudsNight,
+            }
+          : {
+              id: WeatherConditionId.ClearSky,
+              main: 'Clear',
+              description: t('weather.conditions.Clear'),
+              icon: isDay ? WeatherIconCode.ClearSkyDay : WeatherIconCode.ClearSkyNight,
+            };
 
     return {
       date: hour,
       weatherData: {
+        period: isDay ? 'day' : 'night',
         condition,
         temperature: formatUnit({
           value: convertKelvinTemperature.value(temperature),

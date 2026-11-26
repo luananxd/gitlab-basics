@@ -11,9 +11,21 @@
     "uvIndex": "УФ-индекс",
     "dewPoint": "Точка росы",
     "conditions": {
-      "heavyRain": "Сильный дождь",
-      "cloudy": "Облачно",
-      "clear": "Ясно"
+      "Thunderstorm": "Гроза",
+      "Drizzle": "Морось",
+      "Rain": "Дождь",
+      "Snow": "Снег",
+      "Mist": "Дымка",
+      "Smoke": "Дым",
+      "Haze": "Мгла",
+      "Dust": "Пыль",
+      "Fog": "Туман",
+      "Sand": "Песок",
+      "Ash": "Вулканический пепел",
+      "Squall": "Шквал",
+      "Tornado": "Торнадо",
+      "Clear": "Ясно",
+      "Clouds": "Облачно"
     }
   },
   "settings": {

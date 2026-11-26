@@ -11,9 +11,21 @@
     "uvIndex": "UV Index",
     "dewPoint": "Dew Point",
     "conditions": {
-      "heavyRain": "Heavy Intensity Rain",
-      "cloudy": "Cloudy",
-      "clear": "Clear sky"
+      "Thunderstorm": "Thunderstorm",
+      "Drizzle": "Drizzle",
+      "Rain": "Rain",
+      "Snow": "Snow",
+      "Mist": "Mist",
+      "Smoke": "Smoke",
+      "Haze": "Haze",
+      "Dust": "Dust",
+      "Fog": "Fog",
+      "Sand": "Sand",
+      "Ash": "Volcanic ash",
+      "Squall": "Squall",
+      "Tornado": "Tornado",
+      "Clear": "Clear sky",
+      "Clouds": "Cloudy"
     }
   },
   "settings": {

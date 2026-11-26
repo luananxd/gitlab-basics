@@ -11,9 +11,21 @@
     "uvIndex": "Indice UV",
     "dewPoint": "Point de rosée",
     "conditions": {
-      "heavyRain": "Fortes pluies",
-      "cloudy": "Nuageux",
-      "clear": "Ciel dégagé"
+      "Thunderstorm": "Orage",
+      "Drizzle": "Bruine",
+      "Rain": "Pluie",
+      "Snow": "Neige",
+      "Mist": "Brume",
+      "Smoke": "Fumée",
+      "Haze": "Brume sèche",
+      "Dust": "Poussière",
+      "Fog": "Brouillard",
+      "Sand": "Sable",
+      "Ash": "Cendres volcaniques",
+      "Squall": "Bourrasque",
+      "Tornado": "Tornade",
+      "Clear": "Ciel dégagé",
+      "Clouds": "Nuageux"
     }
   },
   "settings": {

@@ -11,9 +11,21 @@
     "uvIndex": "UV-Index",
     "dewPoint": "Taupunkt",
     "conditions": {
-      "heavyRain": "Starker Regen",
-      "cloudy": "Bewölkt",
-      "clear": "Klarer Himmel"
+      "Thunderstorm": "Gewitter",
+      "Drizzle": "Nieselregen",
+      "Rain": "Regen",
+      "Snow": "Schnee",
+      "Mist": "Leichter Nebel",
+      "Smoke": "Rauch",
+      "Haze": "Dunst",
+      "Dust": "Staub",
+      "Fog": "Nebel",
+      "Sand": "Sand",
+      "Ash": "Vulkanasche",
+      "Squall": "Sturmböe",
+      "Tornado": "Tornado",
+      "Clear": "Klarer Himmel",
+      "Clouds": "Bewölkt"
     }
   },
   "settings": {

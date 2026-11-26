@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n';
 
 import BaseIcon from '@components/shared/BaseIcon.vue';
 
+import { useWeatherAssets } from '@/hooks/useWeatherAssets';
 import { formatHour, formatISODateTime } from '@/libs/dates';
-import { getWeatherIcon } from '@/libs/weather';
 
 import type { HourlyForecast } from '@/types/weather';
 
@@ -14,6 +14,7 @@ type Props = HourlyForecast;
 const props = defineProps<Props>();
 
 const { locale } = useI18n();
+const { weatherIcon } = useWeatherAssets(() => props.weatherData);
 
 const dateTime = computed(() => {
   return formatISODateTime(props.date);
@@ -21,10 +22,6 @@ const dateTime = computed(() => {
 
 const hourLabel = computed(() => {
   return formatHour(props.date, locale.value);
-});
-
-const weatherIcon = computed(() => {
-  return getWeatherIcon(props.weatherData.condition);
 });
 </script>
 

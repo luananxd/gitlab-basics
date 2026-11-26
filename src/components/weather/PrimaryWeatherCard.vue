@@ -2,17 +2,19 @@
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import BaseImage from '@components/shared/BaseImage.vue';
 import IconText from '@components/shared/IconText.vue';
 
+import { useWeatherAssets } from '@/hooks/useWeatherAssets';
 import { formatDayOfMonthAndMonth, formatISODateTime, formatRelativeDayOrWeekday } from '@/libs/dates';
 import { splitTemperature } from '@/libs/units';
-import { getWeatherIcon, getWeatherIllustration } from '@/libs/weather';
 
 import type { Icons } from '@/types/icons';
-import type { WeatherCondition } from '@/types/weather';
+import type { DayPeriod, WeatherCondition } from '@/types/weather';
 
 type Props = {
   weatherData: {
+    period: DayPeriod;
     condition: WeatherCondition;
     temperature: string;
     feelsLike: string;
@@ -30,12 +32,12 @@ const props = defineProps<Props>();
 
 const { t, locale } = useI18n();
 const headingId = useId();
+const { illustration, weatherIcon } = useWeatherAssets(() => props.weatherData);
+
 const dateTime = computed(() => {
   return formatISODateTime(props.date);
 });
 
-const illustration = computed(() => getWeatherIllustration(props.weatherData.condition));
-const weatherIcon = computed(() => getWeatherIcon(props.weatherData.condition));
 const temperature = computed(() => splitTemperature(props.weatherData.temperature));
 const dateLabel = computed(() => formatDayOfMonthAndMonth(props.date, locale.value));
 const dayLabel = computed(() =>
@@ -68,7 +70,7 @@ const stats = computed(
       {
         label: t('weather.uvIndex'),
         value: props.weatherData.uvIndex,
-        icon: 'sun',
+        icon: 'uf-index',
       },
       {
         label: t('weather.dewPoint'),
@@ -87,13 +89,13 @@ const stats = computed(
   <div class="primary-weather-card-cnt">
     <article class="primary-weather-card__content text text--secondary" :aria-labelledby="headingId">
       <header class="primary-weather-card__header">
-        <img
+        <BaseImage
           v-if="illustration"
           class="primary-weather-card__illustration"
-          :src="illustration.src"
-          :srcset="illustration.srcset"
-          sizes="(min-width: 1280px) 480px, (min-width: 1024px) calc((100vw - 160px) / 2), (min-width: 840px) calc((100vw - 40px) / 2), calc(100vw - 40px)"
+          :image="illustration"
           alt=""
+          sizes="(min-width: 1280px) 480px, (min-width: 1024px) calc((100vw - 160px) / 2), (min-width: 960px) 460px, (min-width: 840px) calc((100vw - 40px) / 2), calc(100vw - 40px)"
+          loading="eager"
         />
         <h2 :id="headingId" class="primary-weather-card__heading text">
           <IconText :icon="weatherIcon" class="primary-weather-card__date">

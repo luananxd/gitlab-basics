@@ -28,7 +28,7 @@ const props = withDefaults(defineProps<Props>(), {
   variant: 'colored',
   placeholder: 'Placeholder',
   showIcon: true,
-  icon: 'globe',
+  icon: 'global',
   showTrigger: true,
   popperClass: '',
 });

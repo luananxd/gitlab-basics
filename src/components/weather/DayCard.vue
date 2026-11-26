@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n';
 
 import BaseIcon from '@components/shared/BaseIcon.vue';
 
+import { useWeatherAssets } from '@/hooks/useWeatherAssets';
 import { formatDayOfMonthAndMonth, formatISODateTime, formatShortWeekday } from '@/libs/dates';
-import { getWeatherIcon } from '@/libs/weather';
 
 import type { DailyForecast } from '@/types/weather';
 
@@ -19,11 +19,12 @@ type Emits = {
 
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
+
 const { locale } = useI18n();
+const { weatherIcon } = useWeatherAssets(() => props.weatherData);
 
 const dayLabel = computed(() => formatShortWeekday(props.date, locale.value));
 const dateTime = computed(() => formatISODateTime(props.date));
-const weatherIcon = computed(() => getWeatherIcon(props.weatherData.condition));
 const accessibleLabel = computed(
   () =>
     `${dayLabel.value}, ${formatDayOfMonthAndMonth(props.date, locale.value)}, ${props.weatherData.condition.description}, ${props.weatherData.temperature}`,

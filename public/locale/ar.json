@@ -11,9 +11,21 @@
     "uvIndex": "مؤشر الأشعة فوق البنفسجية",
     "dewPoint": "نقطة الندى",
     "conditions": {
-      "heavyRain": "أمطار غزيرة",
-      "cloudy": "غائم",
-      "clear": "سماء صافية"
+      "Thunderstorm": "عاصفة رعدية",
+      "Drizzle": "رذاذ",
+      "Rain": "مطر",
+      "Snow": "ثلج",
+      "Mist": "شبورة",
+      "Smoke": "دخان",
+      "Haze": "غشاوة",
+      "Dust": "غبار",
+      "Fog": "ضباب",
+      "Sand": "رمال",
+      "Ash": "رماد بركاني",
+      "Squall": "رياح عاصفة",
+      "Tornado": "إعصار قمعي",
+      "Clear": "سماء صافية",
+      "Clouds": "غائم"
     }
   },
   "settings": {
