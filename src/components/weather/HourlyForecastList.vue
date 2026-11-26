@@ -40,7 +40,7 @@ const { t } = useI18n();
   align-items: stretch;
   gap: var(--space-12);
   margin: 0;
-  padding: 0 var(--space-12);
+  padding-inline: var(--space-4);
   list-style: none;
 }
 

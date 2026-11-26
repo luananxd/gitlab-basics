@@ -51,7 +51,6 @@ const CONTACT_LINKS = [
 
   display: flex;
   flex-direction: column;
-  min-width: 100dvw;
   min-height: 100dvh;
 }
 
