@@ -25,6 +25,9 @@ Preserve the existing languages, RTL support, unit switching, and mobile adaptat
 
 - Reuse existing components, utilities, and CSS tokens. Follow the approaches already established in the relevant code.
 - Keep changes focused on the task. Introduce abstractions for a concrete need in the requested work.
+- In Vue setup code, group declarations in this order: props, emits, and models; composable calls; reactive state;
+  computed values. Separate each nonempty group with a blank line. Keep imports and type declarations before these
+  groups, and watchers, lifecycle registrations, and event handlers after them.
 - Inspect project configuration for runtime requirements, scripts, formatting, and code conventions rather than copying
   those settings into documentation.
 - Verify descriptions in README against the current code and configuration. Historical intentions are not approval to
