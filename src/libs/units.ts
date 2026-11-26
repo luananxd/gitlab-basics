@@ -1,22 +1,4 @@
-import type { MeasurementSystem, MeasurementUnit } from '@/types/units';
-
-type NumberFormatOptions = {
-  value: number;
-  language: string;
-  fractionDigits: number;
-};
-
-type UnitFormatOptions = NumberFormatOptions & { unit: MeasurementUnit };
-
-export const isValidMeasurementSystem = (value: string): value is MeasurementSystem => {
-  if (value !== 'international' && value !== 'imperial') return false
-  return true
-}
-
-/** Checks whether a string names a supported measurement system. */
-export function isMeasurementSystem(value: string): value is MeasurementSystem {
-  return value === 'international' || value === 'imperial';
-}
+import type { NumberFormatOptions, UnitFormatOptions } from '@/types/units';
 
 /** Converts Celsius to Fahrenheit without rounding. */
 function celsiusToFahrenheit(value: number): number {

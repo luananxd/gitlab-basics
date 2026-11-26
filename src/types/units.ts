@@ -1,10 +1,10 @@
-import type { MEASUREMENT_SYSTEMS } from "@/constants/units";
+import type { MEASUREMENT_SYSTEMS } from '@/constants/units';
 
-type TemperatureUnit = 'celsius' | 'fahrenheit' | 'kelvin';
+type TemperatureUnit = 'celsius' | 'fahrenheit';
 type SpeedUnit = 'meter-per-second' | 'kilometer-per-hour' | 'mile-per-hour';
 type DistanceUnit = 'meter' | 'kilometer' | 'mile';
 
-export type MeasurementUnit = Exclude<TemperatureUnit, 'kelvin'> | SpeedUnit | DistanceUnit;
+type MeasurementUnit = TemperatureUnit | SpeedUnit | DistanceUnit;
 export type MeasurementSystem = keyof typeof MEASUREMENT_SYSTEMS;
 
 export type NumberFormatOptions = {
