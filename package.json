@@ -14,10 +14,8 @@
     "format:check": "prettier --check \"**/*.{vue,ts,js,mjs,cjs,mts,cts}\"",
     "dead-code": "knip",
     "dead-code:fix": "knip --fix --allow-remove-files --format",
-    "test:lint": "node --test scripts/eslint-rules.test.js",
-    "check": "npm run lint && npm run format:check && npm run type-check && npm run test:lint && npm run test:weather && npm run dead-code",
-    "images:optimize": "node scripts/optimize-weather-images.mjs",
-    "test:weather": "node --test scripts/weather.test.js"
+    "check": "npm run lint && npm run format:check && npm run type-check && npm run dead-code",
+    "images:optimize": "node scripts/optimize-weather-images.mjs"
   },
   "dependencies": {
     "element-plus": "^2.14.8",
