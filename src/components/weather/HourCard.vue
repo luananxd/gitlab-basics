@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 import BaseIcon from '@components/shared/BaseIcon.vue';
 
+import { useLanguage } from '@/hooks/useLanguage';
 import { useWeatherAssets } from '@/hooks/useWeatherAssets';
 import { formatHour, formatISODateTime } from '@/libs/dates';
 
@@ -13,17 +13,11 @@ type Props = HourlyForecast;
 
 const props = defineProps<Props>();
 
-const { locale } = useI18n();
+const { locale } = useLanguage();
 const { weatherIcon } = useWeatherAssets(() => props.weatherData);
 
-const dateTime = computed(() => {
-  return formatISODateTime(props.date);
-});
-
-const hourLabel = computed(() => {
-  return formatHour(props.date, locale.value);
-});
-
+const dateTime = computed(() => formatISODateTime(props.date));
+const hourLabel = computed(() => formatHour(props.date, locale.value));
 const endDateTime = computed(() => formatISODateTime(props.endDate));
 const endHourLabel = computed(() => formatHour(props.endDate, locale.value));
 </script>

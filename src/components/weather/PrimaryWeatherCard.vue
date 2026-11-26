@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import BaseImage from '@components/shared/BaseImage.vue';
 import IconText from '@components/shared/IconText.vue';
 
+import { useLanguage } from '@/hooks/useLanguage';
 import { useWeatherAssets } from '@/hooks/useWeatherAssets';
 import { formatDayOfMonthAndMonth, formatISODateTime, formatRelativeDayOrWeekday } from '@/libs/dates';
 import { splitTemperature } from '@/libs/units';
@@ -30,14 +31,12 @@ type Props = {
 
 const props = defineProps<Props>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const { locale } = useLanguage();
 const headingId = useId();
 const { illustration, weatherIcon } = useWeatherAssets(() => props.weatherData);
 
-const dateTime = computed(() => {
-  return formatISODateTime(props.date);
-});
-
+const dateTime = computed(() => formatISODateTime(props.date));
 const temperature = computed(() => splitTemperature(props.weatherData.temperature));
 const dateLabel = computed(() => formatDayOfMonthAndMonth(props.date, locale.value));
 const dayLabel = computed(() =>

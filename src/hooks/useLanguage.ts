@@ -25,11 +25,6 @@ export const i18n = createI18n({
   },
 });
 
-const isSupportedLanguage = (value: string): value is Language => {
-  const set = new Set<string>(SUPPORTED_LANGUAGES);
-  return set.has(value);
-};
-
 export const getUserPreferredLanguage = (): Language => {
   for (const language of navigator.languages) {
     const code = language.toLowerCase().split('-')[0];
@@ -40,17 +35,13 @@ export const getUserPreferredLanguage = (): Language => {
   return 'en';
 };
 
-function getWritingDirection(language: Language): 'rtl' | 'ltr' {
-  if (language === 'ar') return 'rtl';
-  return 'ltr';
-}
-
 export const setLanguage = (language: string) => {
-  if (!isSupportedLanguage(language)) return;
+  const supported = SUPPORTED_LANGUAGES.find((code) => code === language);
+  if (!supported) return;
 
-  i18n.global.locale.value = language;
-  document.documentElement.lang = language;
-  document.documentElement.dir = getWritingDirection(language);
+  i18n.global.locale.value = supported;
+  document.documentElement.lang = supported;
+  document.documentElement.dir = supported === 'ar' ? 'rtl' : 'ltr';
 };
 
 export function useLanguage() {

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 import BaseIcon from '@components/shared/BaseIcon.vue';
 
+import { useLanguage } from '@/hooks/useLanguage';
 import { useWeatherAssets } from '@/hooks/useWeatherAssets';
 import { formatDayOfMonthAndMonth, formatISODateTime, formatShortWeekday } from '@/libs/dates';
 
@@ -20,7 +20,7 @@ type Emits = {
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
-const { locale } = useI18n();
+const { locale } = useLanguage();
 const { weatherIcon } = useWeatherAssets(() => props.weatherData);
 
 const dayLabel = computed(() => formatShortWeekday(props.date, locale.value));
