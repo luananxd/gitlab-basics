@@ -8,22 +8,35 @@ import IconText from '@components/shared/IconText.vue';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useWeatherAssets } from '@/hooks/useWeatherAssets';
 import { formatDayOfMonthAndMonth, formatISODateTime, formatRelativeDayOrWeekday } from '@/libs/dates';
-import { splitTemperature } from '@/libs/units';
+import {
+  formatNumber,
+  formatPercentage,
+  formatTemperature,
+  formatVisibility,
+  formatWindSpeed,
+  splitTemperature,
+} from '@/libs/units';
 
 import type { Icons } from '@/types/icons';
+import type { MeasurementSystem } from '@/types/units';
 import type { DayPeriod, WeatherCondition } from '@/types/weather';
 
+interface IStatsItem {
+  label: string;
+  value: string;
+  icon: Icons;
+}
+
 type Props = {
-  weatherData: {
-    period: DayPeriod;
-    condition: WeatherCondition;
-    temperature: string;
-    feelsLike: string;
-    windSpeed: string;
-    humidity: string;
-    visibility: string;
-    pressure: string;
-  };
+  period: DayPeriod;
+  condition: WeatherCondition;
+  temperature: number;
+  feelsLike: number;
+  windSpeed: number;
+  humidity: number;
+  visibility: number;
+  pressure: number;
+  measurementSystem: MeasurementSystem;
   date: Date;
   utcOffset: number;
 };
@@ -33,10 +46,17 @@ const props = defineProps<Props>();
 const { t } = useI18n();
 const { locale } = useLanguage();
 const headingId = useId();
-const { illustration, weatherIcon } = useWeatherAssets(() => props.weatherData);
+
+const { illustration, weatherIcon } = useWeatherAssets(() => ({
+  condition: props.condition,
+  period: props.period,
+}));
 
 const dateTime = computed(() => formatISODateTime(props.date));
-const temperature = computed(() => splitTemperature(props.weatherData.temperature));
+const displayTemperature = computed(() =>
+  splitTemperature(formatTemperature(props.temperature, props.measurementSystem, locale.value)),
+);
+const displayFeelsLike = computed(() => formatTemperature(props.feelsLike, props.measurementSystem, locale.value));
 const dateLabel = computed(() => formatDayOfMonthAndMonth(props.date, locale.value, props.utcOffset));
 const dayLabel = computed(() =>
   formatRelativeDayOrWeekday({
@@ -47,45 +67,38 @@ const dayLabel = computed(() =>
   }),
 );
 
-const stats = computed(
-  () =>
-    [
-      {
-        label: t('weather.wind'),
-        value: props.weatherData.windSpeed,
-        icon: 'wind',
-      },
-      {
-        label: t('weather.humidity'),
-        value: props.weatherData.humidity,
-        icon: 'drop',
-      },
-      {
-        label: t('weather.visibility'),
-        value: props.weatherData.visibility,
-        icon: 'eye',
-      },
-      {
-        label: t('weather.pressure'),
-        value: props.weatherData.pressure,
-        icon: 'pressure',
-      },
-      {
-        label: t('weather.uvIndex'),
-        value: '—',
-        icon: 'uf-index',
-      },
-      {
-        label: t('weather.dewPoint'),
-        value: '—',
-        icon: 'drop',
-      },
-    ] satisfies {
-      label: string;
-      value: string;
-      icon: Icons;
-    }[],
-);
+const stats = computed<IStatsItem[]>(() => [
+  {
+    label: t('weather.wind'),
+    value: formatWindSpeed(props.windSpeed, props.measurementSystem, locale.value),
+    icon: 'wind',
+  },
+  {
+    label: t('weather.humidity'),
+    value: formatPercentage(props.humidity, locale.value),
+    icon: 'drop',
+  },
+  {
+    label: t('weather.visibility'),
+    value: formatVisibility(props.visibility, props.measurementSystem, locale.value),
+    icon: 'eye',
+  },
+  {
+    label: t('weather.pressure'),
+    value: `${formatNumber({ value: props.pressure, language: locale.value, fractionDigits: 0 })} ${t('units.hectopascal')}`,
+    icon: 'pressure',
+  },
+  {
+    label: t('weather.uvIndex'),
+    value: '—',
+    icon: 'uf-index',
+  },
+  {
+    label: t('weather.dewPoint'),
+    value: '—',
+    icon: 'drop',
+  },
+]);
 </script>
 
 <template>
@@ -112,15 +125,15 @@ const stats = computed(
       <div class="primary-weather-card__body">
         <div class="primary-weather-card__overview">
           <p class="primary-weather-card__temperature">
-            {{ temperature.value }}
-            <span v-if="temperature.unit" class="primary-weather-card__unit">{{ temperature.unit }}</span>
+            {{ displayTemperature.value }}
+            <span v-if="displayTemperature.unit" class="primary-weather-card__unit">{{ displayTemperature.unit }}</span>
           </p>
           <div class="primary-weather-card__summary">
             <p class="primary-weather-card__description text text--big">
-              {{ t(`weather.conditions.${props.weatherData.condition.main}`) }}
+              {{ t(`weather.conditions.${props.condition.main}`) }}
             </p>
             <p class="primary-weather-card__feels-like text text--secondary">
-              {{ t('weather.feelsLike', { temperature: props.weatherData.feelsLike }) }}
+              {{ t('weather.feelsLike', { temperature: displayFeelsLike }) }}
             </p>
           </div>
         </div>

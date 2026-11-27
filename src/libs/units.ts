@@ -78,8 +78,8 @@ export function formatWindSpeed(metersPerSecond: number, system: MeasurementSyst
   });
 }
 
-export function formatVisibility(meters: number | undefined, system: MeasurementSystem, language: string): string {
-  if (meters === undefined) return '—';
+export function formatVisibility(meters: number, system: MeasurementSystem, language: string): string {
+  if (!Number.isFinite(meters)) return '—';
   return formatUnit({
     value: system === 'imperial' ? metersToMiles(meters) : metersToKilometers(meters),
     unit: MEASUREMENT_SYSTEMS[system].distance,

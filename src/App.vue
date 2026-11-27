@@ -14,7 +14,7 @@ import { OpenWeatherKeyError } from '@/api/openweather';
 import { getWeather } from '@/api/weather';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useMeasurementSystem } from '@/hooks/useMeasurementSystem';
-import { formatNumber, formatPercentage, formatTemperature, formatVisibility, formatWindSpeed } from '@/libs/units';
+import { formatPercentage, formatTemperature } from '@/libs/units';
 
 import type { DailyForecast, HourlyForecast } from '@/types/weather';
 
@@ -44,24 +44,6 @@ const dailyWeather = computed<DailyForecast[]>(() =>
     },
   })),
 );
-
-const weatherData = computed(() => {
-  const weather = selectedForecast.value?.summary;
-  if (!weather) return;
-  const language = locale.value;
-  const system = measurementSystem.value;
-
-  return {
-    period: weather.period,
-    condition: weather.condition,
-    temperature: formatTemperature(weather.temperature, system, language),
-    feelsLike: formatTemperature(weather.feelsLike, system, language),
-    windSpeed: formatWindSpeed(weather.windSpeed, system, language),
-    humidity: formatPercentage(weather.humidity, language),
-    visibility: formatVisibility(weather.visibility, system, language),
-    pressure: `${formatNumber({ value: weather.pressure, language, fractionDigits: 0 })} ${t('units.hectopascal')}`,
-  };
-});
 
 const hourlyWeather = computed<HourlyForecast[]>(() =>
   (selectedForecast.value?.periods ?? []).map((period) => ({
@@ -109,8 +91,16 @@ watch(
     <DailyForecastList v-model="selectedDate" :days="dailyWeather" />
     <div class="weather-dashboard">
       <PrimaryWeatherCard
-        v-if="selectedForecast && weatherData"
-        :weather-data="weatherData"
+        v-if="selectedForecast"
+        :period="selectedForecast.summary.period"
+        :condition="selectedForecast.summary.condition"
+        :temperature="selectedForecast.summary.temperature"
+        :feels-like="selectedForecast.summary.feelsLike"
+        :wind-speed="selectedForecast.summary.windSpeed"
+        :humidity="selectedForecast.summary.humidity"
+        :visibility="selectedForecast.summary.visibility ?? Number.NaN"
+        :pressure="selectedForecast.summary.pressure"
+        :measurement-system="measurementSystem"
         :date="selectedForecast.date"
         :utc-offset="utcOffset"
       />
