@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 import BaseIcon from '@components/shared/BaseIcon.vue';
 
 import { useLanguage } from '@/hooks/useLanguage';
 import { useWeatherAssets } from '@/hooks/useWeatherAssets';
-import { formatDayOfMonthAndMonth, formatISODateTime, formatShortWeekday } from '@/libs/dates';
+import { formatDayOfMonthAndMonth, formatISODateTime, formatShortWeekday, getCityDayStart } from '@/libs/dates';
 
 import type { DailyForecast } from '@/types/weather';
 
@@ -20,14 +21,18 @@ type Emits = {
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
+const { t } = useI18n();
 const { locale } = useLanguage();
 const { weatherIcon } = useWeatherAssets(() => props.weatherData);
 
-const dayLabel = computed(() => formatShortWeekday(props.date, locale.value));
+const isToday = computed(() => props.date.getTime() === getCityDayStart(new Date(), props.utcOffset));
+const dayLabel = computed(() =>
+  isToday.value ? t('weather.today') : formatShortWeekday(props.date, locale.value, props.utcOffset),
+);
 const dateTime = computed(() => formatISODateTime(props.date));
 const accessibleLabel = computed(
   () =>
-    `${dayLabel.value}, ${formatDayOfMonthAndMonth(props.date, locale.value)}, ${props.weatherData.condition.description}, ${props.weatherData.temperature}`,
+    `${dayLabel.value}, ${formatDayOfMonthAndMonth(props.date, locale.value, props.utcOffset)}, ${t(`weather.conditions.${props.weatherData.condition.main}`)}, ${props.weatherData.temperature}`,
 );
 </script>
 
@@ -36,7 +41,7 @@ const accessibleLabel = computed(
     <button
       type="button"
       class="day-card"
-      :class="{ 'day-card--active': props.active }"
+      :class="{ 'day-card--active': props.active, 'day-card--today': isToday }"
       :aria-pressed="!!props.active"
       :aria-label="accessibleLabel"
       @click="emit('select')"
@@ -97,6 +102,12 @@ const accessibleLabel = computed(
 
 .day-card__temperature {
   font-weight: 700;
+}
+
+@container day-card (width < 12rem) {
+  .day-card--today .day-card__temperature {
+    display: none;
+  }
 }
 
 @container day-card (width < 150px) {

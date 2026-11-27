@@ -23,10 +23,9 @@ type Props = {
     humidity: string;
     visibility: string;
     pressure: string;
-    uvIndex: string;
-    dewPoint: string;
   };
   date: Date;
+  utcOffset: number;
 };
 
 const props = defineProps<Props>();
@@ -38,9 +37,14 @@ const { illustration, weatherIcon } = useWeatherAssets(() => props.weatherData);
 
 const dateTime = computed(() => formatISODateTime(props.date));
 const temperature = computed(() => splitTemperature(props.weatherData.temperature));
-const dateLabel = computed(() => formatDayOfMonthAndMonth(props.date, locale.value));
+const dateLabel = computed(() => formatDayOfMonthAndMonth(props.date, locale.value, props.utcOffset));
 const dayLabel = computed(() =>
-  formatRelativeDayOrWeekday({ date: props.date, referenceDate: new Date(), language: locale.value }),
+  formatRelativeDayOrWeekday({
+    date: props.date,
+    referenceDate: new Date(),
+    language: locale.value,
+    utcOffset: props.utcOffset,
+  }),
 );
 
 const stats = computed(
@@ -68,12 +72,12 @@ const stats = computed(
       },
       {
         label: t('weather.uvIndex'),
-        value: props.weatherData.uvIndex,
+        value: '—',
         icon: 'uf-index',
       },
       {
         label: t('weather.dewPoint'),
-        value: props.weatherData.dewPoint,
+        value: '—',
         icon: 'drop',
       },
     ] satisfies {
@@ -113,7 +117,7 @@ const stats = computed(
           </p>
           <div class="primary-weather-card__summary">
             <p class="primary-weather-card__description text text--big">
-              {{ props.weatherData.condition.description }}
+              {{ t(`weather.conditions.${props.weatherData.condition.main}`) }}
             </p>
             <p class="primary-weather-card__feels-like text text--secondary">
               {{ t('weather.feelsLike', { temperature: props.weatherData.feelsLike }) }}

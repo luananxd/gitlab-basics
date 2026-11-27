@@ -12,7 +12,10 @@ const headingId = useId();
 
 <template>
   <section class="base-card" :aria-labelledby="headingId">
-    <h2 :id="headingId" class="base-card__title">{{ props.title }}</h2>
+    <header class="base-card__header">
+      <h2 :id="headingId" class="base-card__title">{{ props.title }}</h2>
+      <slot name="action" />
+    </header>
     <slot />
   </section>
 </template>
@@ -29,6 +32,13 @@ const headingId = useId();
   color: var(--color-text-main-100);
   box-shadow: var(--shadow-level-2);
   overflow-wrap: anywhere;
+}
+
+.base-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
 }
 
 .base-card__title {

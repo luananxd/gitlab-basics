@@ -1,5 +1,7 @@
 {
   "weather": {
+    "today": "Aujourd’hui",
+    "noHourlyForecast": "Il n’y a plus de prévisions à trois heures pour cette journée.",
     "dailyForecast": "Prévisions quotidiennes",
     "hourlyForecast": "Prévisions horaires",
     "chartPlaceholder": "Graphique météo horaire",
@@ -26,7 +28,12 @@
       "Tornado": "Tornade",
       "Clear": "Ciel dégagé",
       "Clouds": "Nuageux"
-    }
+    },
+    "loading": "Chargement des prévisions…",
+    "loadError": "Impossible de charger les prévisions.",
+    "missingKey": "Renseignez VITE_OPENWEATHER_API_KEY pour charger les prévisions.",
+    "rejectedKey": "OpenWeather a refusé la clé API. Vérifiez qu’elle est active.",
+    "retry": "Réessayer"
   },
   "settings": {
     "title": "Paramètres météo",
@@ -50,7 +57,7 @@
     "icons": "Icônes",
     "weather": "Service météo",
     "apiTerms": "Documentation et licence de l’API",
-    "weatherNotice": "Le projet utilise le format de données de l’API OpenWeather. Les prévisions affichent actuellement des données de démonstration ; les requêtes réelles à l’API ne sont pas encore activées.",
+    "weatherNotice": "Les prévisions météo et la recherche de villes sont fournies par OpenWeather.",
     "close": "Fermer"
   },
   "units": { "hectopascal": "hPa", "uv": "UV" }

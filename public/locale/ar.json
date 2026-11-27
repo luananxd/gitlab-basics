@@ -1,5 +1,7 @@
 {
   "weather": {
+    "today": "اليوم",
+    "noHourlyForecast": "لا توجد توقعات أخرى بفاصل ثلاث ساعات لهذا اليوم.",
     "dailyForecast": "التوقعات اليومية",
     "hourlyForecast": "التوقعات بالساعة",
     "chartPlaceholder": "الرسم البياني للطقس بالساعة",
@@ -26,7 +28,12 @@
       "Tornado": "إعصار قمعي",
       "Clear": "سماء صافية",
       "Clouds": "غائم"
-    }
+    },
+    "loading": "جارٍ تحميل التوقعات…",
+    "loadError": "تعذّر تحميل توقعات الطقس.",
+    "missingKey": "اضبط VITE_OPENWEATHER_API_KEY لتحميل التوقعات.",
+    "rejectedKey": "رفض OpenWeather مفتاح API. تحقق من تفعيله.",
+    "retry": "إعادة المحاولة"
   },
   "settings": {
     "title": "إعدادات الطقس",
@@ -50,7 +57,7 @@
     "icons": "الأيقونات",
     "weather": "خدمة الطقس",
     "apiTerms": "توثيق واجهة API وترخيصها",
-    "weatherNotice": "يستخدم المشروع تنسيق بيانات OpenWeather API. تعرض التوقعات حاليًا بيانات تجريبية؛ لم تُفعّل طلبات API الفعلية بعد.",
+    "weatherNotice": "توفّر OpenWeather توقعات الطقس وخدمة البحث عن المدن.",
     "close": "إغلاق"
   },
   "units": { "hectopascal": "هكتوباسكال", "uv": "UV" }

@@ -37,6 +37,7 @@ function keepFocusedDayVisible(event: FocusEvent) {
       <li v-for="day in props.days" :key="day.date.getTime()" class="daily-forecast-list__day">
         <DayCard
           :date="day.date"
+          :utc-offset="day.utcOffset"
           :weather-data="day.weatherData"
           :active="day.date.getTime() === props.modelValue.getTime()"
           @select="emit('update:modelValue', day.date)"
@@ -75,6 +76,12 @@ function keepFocusedDayVisible(event: FocusEvent) {
 
 .daily-forecast-list__day {
   flex: 0 0 5rem;
+}
+
+@media (--mobile) {
+  .daily-forecast-list__day:first-child {
+    flex-basis: 7rem;
+  }
 }
 
 @media (--desktop), (--tablet) {

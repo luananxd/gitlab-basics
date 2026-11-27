@@ -1,20 +1,23 @@
 /** OpenWeather weather[].main values: https://openweathermap.org/api/weather-conditions */
-export type WeatherType =
-  | 'Thunderstorm'
-  | 'Drizzle'
-  | 'Rain'
-  | 'Snow'
-  | 'Mist'
-  | 'Smoke'
-  | 'Haze'
-  | 'Dust'
-  | 'Fog'
-  | 'Sand'
-  | 'Ash'
-  | 'Squall'
-  | 'Tornado'
-  | 'Clear'
-  | 'Clouds';
+export const WEATHER_TYPES = [
+  'Thunderstorm',
+  'Drizzle',
+  'Rain',
+  'Snow',
+  'Mist',
+  'Smoke',
+  'Haze',
+  'Dust',
+  'Fog',
+  'Sand',
+  'Ash',
+  'Squall',
+  'Tornado',
+  'Clear',
+  'Clouds',
+] as const;
+
+export type WeatherType = (typeof WEATHER_TYPES)[number];
 
 /** OpenWeather condition codes: https://openweathermap.org/api/weather-conditions */
 export const WeatherConditionId = {
@@ -107,12 +110,23 @@ export type DayPeriod = 'day' | 'night';
 export interface WeatherCondition {
   id: WeatherConditionId;
   main: WeatherType;
-  description: string;
   icon: WeatherIconCode;
 }
 
+export type WeatherReadings = {
+  condition: WeatherCondition;
+  period: DayPeriod;
+  temperature: number;
+  feelsLike: number;
+  windSpeed: number;
+  humidity: number;
+  visibility?: number;
+  pressure: number;
+};
+
 export type DailyForecast = {
   date: Date;
+  utcOffset: number;
   weatherData: {
     period: DayPeriod;
     condition: WeatherCondition;
@@ -123,6 +137,7 @@ export type DailyForecast = {
 /** Three-hour period: date is the first hour and endDate is the last labeled hour (for example, 00–02). */
 export type HourlyForecast = {
   date: Date;
+  utcOffset: number;
   endDate: Date;
   weatherData: {
     period: DayPeriod;

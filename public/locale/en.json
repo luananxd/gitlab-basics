@@ -1,5 +1,7 @@
 {
   "weather": {
+    "today": "Today",
+    "noHourlyForecast": "No three-hour forecasts remain for this day.",
     "dailyForecast": "Daily forecast",
     "hourlyForecast": "Hourly Forecast",
     "chartPlaceholder": "Hourly weather chart",
@@ -26,7 +28,12 @@
       "Tornado": "Tornado",
       "Clear": "Clear sky",
       "Clouds": "Cloudy"
-    }
+    },
+    "loading": "Loading forecast…",
+    "loadError": "Could not load the forecast.",
+    "missingKey": "Set VITE_OPENWEATHER_API_KEY to load the forecast.",
+    "rejectedKey": "OpenWeather rejected the API key. Check that it is active.",
+    "retry": "Retry"
   },
   "settings": {
     "title": "Weather settings",
@@ -50,7 +57,7 @@
     "icons": "Icons",
     "weather": "Weather service",
     "apiTerms": "API documentation and licensing",
-    "weatherNotice": "The project uses the OpenWeather API data format. The forecast currently displays demonstration data; live API requests are not connected yet.",
+    "weatherNotice": "Weather forecasts and city search are provided by OpenWeather.",
     "close": "Close"
   },
   "units": {

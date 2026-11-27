@@ -1,37 +1,34 @@
-import type { NumberFormatOptions, UnitFormatOptions } from '@/types/units';
+import { MEASUREMENT_SYSTEMS } from '@/constants/units';
+
+import type { MeasurementSystem, NumberFormatOptions, UnitFormatOptions } from '@/types/units';
 
 /** Converts Celsius to Fahrenheit without rounding. */
 function celsiusToFahrenheit(value: number): number {
   return value * 1.8 + 32;
 }
 
-/** Converts Fahrenheit to Kelvin without rounding. */
-export function fahrenheitToKelvin(value: number): number {
-  return (value - 32) / 1.8 + 273.15;
-}
-
 /** Converts Kelvin to Celsius without rounding. */
-export function kelvinToCelsius(value: number): number {
+function kelvinToCelsius(value: number): number {
   return value - 273.15;
 }
 
 /** Converts Kelvin to Fahrenheit without rounding. */
-export function kelvinToFahrenheit(value: number): number {
+function kelvinToFahrenheit(value: number): number {
   return celsiusToFahrenheit(kelvinToCelsius(value));
 }
 
 /** Converts meters per second to miles per hour without rounding. */
-export function metersPerSecondToMilesPerHour(value: number): number {
+function metersPerSecondToMilesPerHour(value: number): number {
   return value * 2.2369362920544;
 }
 
 /** Converts meters to kilometers without rounding. */
-export function metersToKilometers(value: number): number {
+function metersToKilometers(value: number): number {
   return value / 1000;
 }
 
 /** Converts meters to miles without rounding. */
-export function metersToMiles(value: number): number {
+function metersToMiles(value: number): number {
   return value / 1609.344;
 }
 
@@ -54,13 +51,41 @@ export function formatNumber({ value, language, fractionDigits }: NumberFormatOp
  * @returns Formatted value and unit, such as `92°F` or `1.4 m/s`.
  * @throws {RangeError} If the locale, unit, or fraction digit limit is invalid.
  */
-export function formatUnit({ value, unit, language, fractionDigits }: UnitFormatOptions): string {
+function formatUnit({ value, unit, language, fractionDigits }: UnitFormatOptions): string {
   return new Intl.NumberFormat(language, {
     style: 'unit',
     unit,
     unitDisplay: 'short',
     maximumFractionDigits: fractionDigits,
   }).format(value);
+}
+
+export function formatTemperature(kelvin: number, system: MeasurementSystem, language: string): string {
+  return formatUnit({
+    value: system === 'imperial' ? kelvinToFahrenheit(kelvin) : kelvinToCelsius(kelvin),
+    unit: MEASUREMENT_SYSTEMS[system].temperature,
+    fractionDigits: 0,
+    language,
+  });
+}
+
+export function formatWindSpeed(metersPerSecond: number, system: MeasurementSystem, language: string): string {
+  return formatUnit({
+    value: system === 'imperial' ? metersPerSecondToMilesPerHour(metersPerSecond) : metersPerSecond,
+    unit: MEASUREMENT_SYSTEMS[system].windSpeed,
+    fractionDigits: 1,
+    language,
+  });
+}
+
+export function formatVisibility(meters: number | undefined, system: MeasurementSystem, language: string): string {
+  if (meters === undefined) return '—';
+  return formatUnit({
+    value: system === 'imperial' ? metersToMiles(meters) : metersToKilometers(meters),
+    unit: MEASUREMENT_SYSTEMS[system].distance,
+    fractionDigits: 0,
+    language,
+  });
 }
 
 /**

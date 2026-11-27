@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import MainLayout from '@components/layouts/MainLayout.vue';
@@ -10,197 +10,131 @@ import PrimaryWeatherCard from '@components/weather/PrimaryWeatherCard.vue';
 import WeatherSettings from '@components/weather/WeatherSettings.vue';
 
 import { defaultCity } from '@/api/cities';
-import { MEASUREMENT_SYSTEMS } from '@/constants/units';
+import { OpenWeatherKeyError } from '@/api/openweather';
+import { getWeather } from '@/api/weather';
+import { useLanguage } from '@/hooks/useLanguage';
 import { useMeasurementSystem } from '@/hooks/useMeasurementSystem';
-import {
-  fahrenheitToKelvin,
-  formatNumber,
-  formatPercentage,
-  formatUnit,
-  kelvinToCelsius,
-  kelvinToFahrenheit,
-  metersPerSecondToMilesPerHour,
-  metersToKilometers,
-  metersToMiles,
-} from '@/libs/units';
-import { WeatherConditionId, WeatherIconCode } from '@/types/weather';
+import { formatNumber, formatPercentage, formatTemperature, formatVisibility, formatWindSpeed } from '@/libs/units';
 
-import type { DailyForecast, DayPeriod, HourlyForecast, WeatherCondition } from '@/types/weather';
+import type { DailyForecast, HourlyForecast } from '@/types/weather';
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const { locale } = useLanguage();
 const { measurementSystem, changeMeasurementSystem } = useMeasurementSystem();
 
-const date = new Date();
-const selectedDate = ref(date);
 const location = ref(defaultCity);
+const forecast = shallowRef<Awaited<ReturnType<typeof getWeather>>>();
+const selectedDate = ref(new Date());
+const error = ref<'weather.loadError' | `weather.${OpenWeatherKeyError['reason']}`>();
+const attempt = ref(0);
 
-// Demonstration values use OpenWeather's standard units (K, m/s, m, hPa).
-const baseWeather = {
-  temperature: 306.48333333333335,
-  feelsLike: 309.2611111111111,
-  windSpeed: 1.385824,
-  humidity: 91,
-  visibility: 10_000,
-  pressure: 996,
-  uvIndex: 0,
-  dewPoint: 309.2611111111111,
-};
-
-// Five demo days, each with eight three-hour forecast periods.
-const forecastDays = [92, 97, 112, 87, 103].map((temperature, index) => {
-  const day = new Date(date);
-  day.setDate(day.getDate() + index);
-  const kelvin = fahrenheitToKelvin(temperature);
-
-  return {
-    date: day,
-    weather: {
-      ...baseWeather,
-      temperature: kelvin,
-      feelsLike: kelvin + (baseWeather.feelsLike - baseWeather.temperature),
-      dewPoint: Math.min(kelvin, baseWeather.dewPoint),
-    },
-    hourlyTemperatures: Array.from(
-      { length: 8 },
-      (_, index) => kelvin + 3 * Math.sin(((index * 3 - 8) * Math.PI) / 12),
-    ),
-  };
-});
-
-const units = computed(() => MEASUREMENT_SYSTEMS[measurementSystem.value]);
-const convertKelvinTemperature = computed(() =>
-  measurementSystem.value === 'imperial' ? kelvinToFahrenheit : kelvinToCelsius,
+const selectedForecast = computed(() =>
+  forecast.value?.days.find((day) => day.date.getTime() === selectedDate.value.getTime()),
 );
-const selectedForecast = computed(
-  () => forecastDays.find((day) => day.date.getTime() === selectedDate.value.getTime()) ?? forecastDays[0],
-);
+const utcOffset = computed(() => forecast.value?.utcOffset ?? 0);
 
 const dailyWeather = computed<DailyForecast[]>(() =>
-  forecastDays.map((day) => ({
-    date: day.date,
+  (forecast.value?.days ?? []).map(({ date, summary }) => ({
+    date,
+    utcOffset: utcOffset.value,
     weatherData: {
-      period: 'day',
-      condition: {
-        id: WeatherConditionId.HeavyIntensityRain,
-        main: 'Rain',
-        description: t('weather.conditions.Rain'),
-        icon: WeatherIconCode.RainDay,
-      },
-      temperature: formatTemperature(day.weather.temperature),
+      period: summary.period,
+      condition: summary.condition,
+      temperature: formatTemperature(summary.temperature, measurementSystem.value, locale.value),
     },
   })),
 );
 
 const weatherData = computed(() => {
-  const weather = selectedForecast.value.weather;
+  const weather = selectedForecast.value?.summary;
+  if (!weather) return;
   const language = locale.value;
-  const period: DayPeriod = 'night';
+  const system = measurementSystem.value;
 
   return {
-    period,
-    condition: {
-      id: WeatherConditionId.HeavyIntensityRain,
-      main: 'Rain',
-      description: t('weather.conditions.Rain'),
-      icon: WeatherIconCode.RainNight,
-    } satisfies WeatherCondition,
-    temperature: formatTemperature(weather.temperature),
-    feelsLike: formatTemperature(weather.feelsLike),
-    windSpeed: formatUnit({
-      value:
-        measurementSystem.value === 'imperial' ? metersPerSecondToMilesPerHour(weather.windSpeed) : weather.windSpeed,
-      unit: units.value.windSpeed,
-      language,
-      fractionDigits: 1,
-    }),
+    period: weather.period,
+    condition: weather.condition,
+    temperature: formatTemperature(weather.temperature, system, language),
+    feelsLike: formatTemperature(weather.feelsLike, system, language),
+    windSpeed: formatWindSpeed(weather.windSpeed, system, language),
     humidity: formatPercentage(weather.humidity, language),
-    visibility: formatUnit({
-      value:
-        measurementSystem.value === 'imperial'
-          ? metersToMiles(weather.visibility)
-          : metersToKilometers(weather.visibility),
-      unit: units.value.distance,
-      language,
-      fractionDigits: 0,
-    }),
+    visibility: formatVisibility(weather.visibility, system, language),
     pressure: `${formatNumber({ value: weather.pressure, language, fractionDigits: 0 })} ${t('units.hectopascal')}`,
-    uvIndex: `${formatNumber({ value: weather.uvIndex, language, fractionDigits: 0 })} ${t('units.uv')}`,
-    dewPoint: formatTemperature(weather.dewPoint),
   };
 });
 
-const hourlyWeather = computed<HourlyForecast[]>(() => {
-  return selectedForecast.value.hourlyTemperatures.map((temperature, index) => {
-    const hour = new Date(selectedForecast.value.date);
-    const startHour = index * 3;
-    hour.setHours(startHour, 0, 0, 0);
-    const endDate = new Date(hour);
-    endDate.setHours(startHour + 2);
-    const isDay = startHour >= 6 && startHour < 18;
+const hourlyWeather = computed<HourlyForecast[]>(() =>
+  (selectedForecast.value?.periods ?? []).map((period) => ({
+    date: period.date,
+    endDate: new Date(period.date.getTime() + 2 * 3_600_000),
+    utcOffset: utcOffset.value,
+    weatherData: {
+      period: period.readings.period,
+      condition: period.readings.condition,
+      temperature: formatTemperature(period.readings.temperature, measurementSystem.value, locale.value),
+      precipitationProbability: formatPercentage(period.precipitationProbability, locale.value),
+    },
+  })),
+);
 
-    let condition: WeatherCondition;
-    switch (true) {
-      case startHour < 8:
-        condition = {
-          id: WeatherConditionId.HeavyIntensityRain,
-          main: 'Rain',
-          description: t('weather.conditions.Rain'),
-          icon: isDay ? WeatherIconCode.RainDay : WeatherIconCode.RainNight,
-        };
-        break;
-      case startHour < 16:
-        condition = {
-          id: WeatherConditionId.BrokenClouds,
-          main: 'Clouds',
-          description: t('weather.conditions.Clouds'),
-          icon: isDay ? WeatherIconCode.BrokenCloudsDay : WeatherIconCode.BrokenCloudsNight,
-        };
-        break;
-      default:
-        condition = {
-          id: WeatherConditionId.ClearSky,
-          main: 'Clear',
-          description: t('weather.conditions.Clear'),
-          icon: isDay ? WeatherIconCode.ClearSkyDay : WeatherIconCode.ClearSkyNight,
-        };
+watch(
+  [location, attempt],
+  async ([city], previous, onCleanup) => {
+    const controller = new AbortController();
+    onCleanup(() => {
+      controller.abort();
+    });
+    forecast.value = undefined;
+    error.value = undefined;
+    try {
+      const result = await getWeather(city, controller.signal);
+      if (controller.signal.aborted) return;
+      const first = result.days[0];
+      if (city !== previous[0] || !result.days.some((day) => day.date.getTime() === selectedDate.value.getTime())) {
+        selectedDate.value = first.date;
+      }
+      forecast.value = result;
+    } catch (cause) {
+      if (controller.signal.aborted) return;
+      error.value = cause instanceof OpenWeatherKeyError ? `weather.${cause.reason}` : 'weather.loadError';
     }
-
-    return {
-      date: hour,
-      endDate,
-      weatherData: {
-        period: isDay ? 'day' : 'night',
-        condition,
-        temperature: formatTemperature(temperature),
-        precipitationProbability: formatPercentage(100, locale.value),
-      },
-    };
-  });
-});
-
-function formatTemperature(kelvin: number): string {
-  return formatUnit({
-    value: convertKelvinTemperature.value(kelvin),
-    unit: units.value.temperature,
-    language: locale.value,
-    fractionDigits: 0,
-  });
-}
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
   <MainLayout>
+    <span v-if="!forecast" role="status">{{ error ? t(error) : t('weather.loading') }}</span>
     <DailyForecastList v-model="selectedDate" :days="dailyWeather" />
     <div class="weather-dashboard">
-      <PrimaryWeatherCard :weather-data="weatherData" :date="selectedForecast.date" />
+      <PrimaryWeatherCard
+        v-if="selectedForecast && weatherData"
+        :weather-data="weatherData"
+        :date="selectedForecast.date"
+        :utc-offset="utcOffset"
+      />
+
       <div class="hourly-forecast-cnt">
         <BaseCard class="hourly-forecast" :title="t('weather.hourlyForecast')">
-          <div class="hourly-forecast__chart">
+          <template #action>
+            <button
+              v-if="error && error !== 'weather.missingKey'"
+              class="forecast-retry"
+              type="button"
+              @click="attempt++"
+            >
+              {{ t('weather.retry') }}
+            </button>
+          </template>
+
+          <p v-if="forecast && !hourlyWeather.length" class="text">{{ t('weather.noHourlyForecast') }}</p>
+          <div v-else-if="forecast" class="hourly-forecast__chart">
             <span class="hourly-forecast__placeholder text text--secondary">
               {{ t('weather.chartPlaceholder') }}
             </span>
           </div>
-          <HourlyForecastList :hours="hourlyWeather" />
+          <HourlyForecastList v-if="hourlyWeather.length" :hours="hourlyWeather" />
         </BaseCard>
       </div>
     </div>
@@ -213,6 +147,21 @@ function formatTemperature(kelvin: number): string {
 </template>
 
 <style scoped>
+.forecast-retry {
+  border: 0;
+  border-radius: var(--rounding-base);
+  padding: var(--space-4) var(--space-8);
+  background: transparent;
+  color: var(--color-primary-100);
+  font: inherit;
+  cursor: pointer;
+}
+
+.forecast-retry:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .weather-dashboard {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

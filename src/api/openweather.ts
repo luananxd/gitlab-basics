@@ -1,4 +1,4 @@
-class OpenWeatherKeyError extends Error {
+export class OpenWeatherKeyError extends Error {
   readonly reason: 'missingKey' | 'rejectedKey';
 
   constructor(reason: OpenWeatherKeyError['reason']) {

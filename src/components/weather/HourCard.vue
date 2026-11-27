@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 import BaseIcon from '@components/shared/BaseIcon.vue';
 
@@ -13,13 +14,14 @@ type Props = HourlyForecast;
 
 const props = defineProps<Props>();
 
+const { t } = useI18n();
 const { locale } = useLanguage();
 const { weatherIcon } = useWeatherAssets(() => props.weatherData);
 
 const dateTime = computed(() => formatISODateTime(props.date));
-const hourLabel = computed(() => formatHour(props.date, locale.value));
+const hourLabel = computed(() => formatHour(props.date, locale.value, props.utcOffset));
 const endDateTime = computed(() => formatISODateTime(props.endDate));
-const endHourLabel = computed(() => formatHour(props.endDate, locale.value));
+const endHourLabel = computed(() => formatHour(props.endDate, locale.value, props.utcOffset));
 </script>
 
 <template>
@@ -29,7 +31,11 @@ const endHourLabel = computed(() => formatHour(props.endDate, locale.value));
       <span> – </span>
       <time :datetime="endDateTime">{{ endHourLabel }}</time>
     </span>
-    <BaseIcon class="hour-card__icon" :name="weatherIcon" :label="props.weatherData.condition.description" />
+    <BaseIcon
+      class="hour-card__icon"
+      :name="weatherIcon"
+      :label="t(`weather.conditions.${props.weatherData.condition.main}`)"
+    />
     <div class="hour-card__details">
       <p class="hour-card__precipitation text text--secondary">
         {{ props.weatherData.precipitationProbability }}

@@ -19,7 +19,12 @@ const { t } = useI18n();
   <BaseScrollList class="hourly-forecast-list" :label="t('weather.hourlyForecast')">
     <ul class="hourly-forecast-list__hours">
       <li v-for="hour in props.hours" :key="hour.date.getTime()" class="hourly-forecast-list__hour">
-        <HourCard :date="hour.date" :end-date="hour.endDate" :weather-data="hour.weatherData" />
+        <HourCard
+          :date="hour.date"
+          :utc-offset="hour.utcOffset"
+          :end-date="hour.endDate"
+          :weather-data="hour.weatherData"
+        />
       </li>
     </ul>
   </BaseScrollList>

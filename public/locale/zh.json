@@ -1,5 +1,7 @@
 {
   "weather": {
+    "today": "今天",
+    "noHourlyForecast": "当天已没有后续的三小时预报。",
     "dailyForecast": "每日天气预报",
     "hourlyForecast": "逐小时天气预报",
     "chartPlaceholder": "逐小时天气图表",
@@ -26,7 +28,12 @@
       "Tornado": "龙卷风",
       "Clear": "晴朗",
       "Clouds": "多云"
-    }
+    },
+    "loading": "正在加载天气预报…",
+    "loadError": "无法加载天气预报。",
+    "missingKey": "请设置 VITE_OPENWEATHER_API_KEY 以加载天气预报。",
+    "rejectedKey": "OpenWeather 拒绝了 API 密钥。请确认密钥已激活。",
+    "retry": "重试"
   },
   "settings": {
     "title": "天气设置",
@@ -50,7 +57,7 @@
     "icons": "图标",
     "weather": "天气服务",
     "apiTerms": "API 文档与许可说明",
-    "weatherNotice": "本项目采用 OpenWeather API 数据格式。目前天气预报显示的是演示数据，尚未接入实时 API 请求。",
+    "weatherNotice": "天气预报和城市搜索由 OpenWeather 提供。",
     "close": "关闭"
   },
   "units": { "hectopascal": "百帕", "uv": "UV" }
