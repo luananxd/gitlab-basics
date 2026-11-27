@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n';
 
 import BaseScrollList from '@components/shared/BaseScrollList.vue';
+import ForecastSkeleton from '@components/weather/ForecastSkeleton.vue';
 import HourCard from '@components/weather/HourCard.vue';
 
 import type { HourlyForecast } from '@/types/weather';
@@ -16,8 +17,13 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <BaseScrollList class="hourly-forecast-list" :label="t('weather.hourlyForecast')">
+  <BaseScrollList :inert="!props.hours.length" class="hourly-forecast-list" :label="t('weather.hourlyForecast')">
     <ul class="hourly-forecast-list__hours">
+      <template v-if="!props.hours.length">
+        <li v-for="n in 8" :key="n" class="hourly-forecast-list__hour">
+          <ForecastSkeleton variant="hour" />
+        </li>
+      </template>
       <li v-for="hour in props.hours" :key="hour.date.getTime()" class="hourly-forecast-list__hour">
         <HourCard
           :date="hour.date"

@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n';
 
 import DayCard from '@components/weather/DayCard.vue';
+import ForecastSkeleton from '@components/weather/ForecastSkeleton.vue';
 
 import type { DailyForecast } from '@/types/weather';
 
@@ -29,11 +30,17 @@ function keepFocusedDayVisible(event: FocusEvent) {
 <template>
   <div
     class="daily-forecast-list"
+    :aria-hidden="!props.days.length || undefined"
     role="group"
     :aria-label="t('weather.dailyForecast')"
     @focusin="keepFocusedDayVisible"
   >
     <ul class="daily-forecast-list__days">
+      <template v-if="!props.days.length">
+        <li v-for="n in 5" :key="n" class="daily-forecast-list__day daily-forecast-list__day--skeleton">
+          <ForecastSkeleton variant="day" />
+        </li>
+      </template>
       <li v-for="day in props.days" :key="day.date.getTime()" class="daily-forecast-list__day">
         <DayCard
           :date="day.date"
@@ -76,6 +83,10 @@ function keepFocusedDayVisible(event: FocusEvent) {
 
 .daily-forecast-list__day {
   flex: 0 0 5rem;
+}
+
+.daily-forecast-list__day--skeleton {
+  container: forecast-day / inline-size;
 }
 
 @media (--mobile) {

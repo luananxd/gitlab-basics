@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import MainLayout from '@components/layouts/MainLayout.vue';
 import BaseCard from '@components/shared/BaseCard.vue';
 import DailyForecastList from '@components/weather/DailyForecastList.vue';
+import ForecastSkeleton from '@components/weather/ForecastSkeleton.vue';
 import HourlyForecastList from '@components/weather/HourlyForecastList.vue';
 import PrimaryWeatherCard from '@components/weather/PrimaryWeatherCard.vue';
 import WeatherSettings from '@components/weather/WeatherSettings.vue';
@@ -87,45 +88,47 @@ watch(
 
 <template>
   <MainLayout>
-    <span v-if="!forecast" role="status">{{ error ? t(error) : t('weather.loading') }}</span>
-    <DailyForecastList v-model="selectedDate" :days="dailyWeather" />
-    <div class="weather-dashboard">
-      <PrimaryWeatherCard
-        v-if="selectedForecast"
-        :period="selectedForecast.summary.period"
-        :condition="selectedForecast.summary.condition"
-        :temperature="selectedForecast.summary.temperature"
-        :feels-like="selectedForecast.summary.feelsLike"
-        :wind-speed="selectedForecast.summary.windSpeed"
-        :humidity="selectedForecast.summary.humidity"
-        :visibility="selectedForecast.summary.visibility ?? Number.NaN"
-        :pressure="selectedForecast.summary.pressure"
-        :measurement-system="measurementSystem"
-        :date="selectedForecast.date"
-        :utc-offset="utcOffset"
-      />
-
-      <div class="hourly-forecast-cnt">
-        <BaseCard class="hourly-forecast" :title="t('weather.hourlyForecast')">
-          <template #action>
-            <button
-              v-if="error && error !== 'weather.missingKey'"
-              class="forecast-retry"
-              type="button"
-              @click="attempt++"
-            >
-              {{ t('weather.retry') }}
-            </button>
-          </template>
-
-          <p v-if="forecast && !hourlyWeather.length" class="text">{{ t('weather.noHourlyForecast') }}</p>
-          <div v-else-if="forecast" class="hourly-forecast__chart">
-            <span class="hourly-forecast__placeholder text text--secondary">
-              {{ t('weather.chartPlaceholder') }}
-            </span>
-          </div>
-          <HourlyForecastList v-if="hourlyWeather.length" :hours="hourlyWeather" />
-        </BaseCard>
+    <span class="forecast-status" role="status">{{ error ? t(error) : !forecast ? t('weather.loading') : '' }}</span>
+    <div class="forecast" :aria-busy="!forecast && !error">
+      <DailyForecastList v-model="selectedDate" :days="dailyWeather" />
+      <div class="weather-dashboard">
+        <PrimaryWeatherCard
+          v-if="selectedForecast"
+          :period="selectedForecast.summary.period"
+          :condition="selectedForecast.summary.condition"
+          :temperature="selectedForecast.summary.temperature"
+          :feels-like="selectedForecast.summary.feelsLike"
+          :wind-speed="selectedForecast.summary.windSpeed"
+          :humidity="selectedForecast.summary.humidity"
+          :visibility="selectedForecast.summary.visibility ?? Number.NaN"
+          :pressure="selectedForecast.summary.pressure"
+          :measurement-system="measurementSystem"
+          :date="selectedForecast.date"
+          :utc-offset="utcOffset"
+        />
+        <ForecastSkeleton v-else variant="overview" />
+        <div class="hourly-forecast-cnt">
+          <BaseCard class="hourly-forecast" :title="t('weather.hourlyForecast')">
+            <template #action>
+              <button
+                v-if="error && error !== 'weather.missingKey'"
+                class="forecast-retry"
+                type="button"
+                @click="attempt++"
+              >
+                {{ t('weather.retry') }}
+              </button>
+            </template>
+            <ForecastSkeleton v-if="!forecast" variant="chart" />
+            <p v-else-if="!hourlyWeather.length" class="text">{{ t('weather.noHourlyForecast') }}</p>
+            <div v-else class="hourly-forecast__chart">
+              <span class="hourly-forecast__placeholder text text--secondary">
+                {{ t('weather.chartPlaceholder') }}
+              </span>
+            </div>
+            <HourlyForecastList v-if="!forecast || hourlyWeather.length" :hours="hourlyWeather" />
+          </BaseCard>
+        </div>
       </div>
     </div>
     <WeatherSettings
@@ -137,6 +140,26 @@ watch(
 </template>
 
 <style scoped>
+.forecast {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-inline-size: 0;
+}
+
+.forecast[aria-busy='true'] {
+  --skeleton-play-state: running;
+}
+
+.forecast-status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .forecast-retry {
   border: 0;
   border-radius: var(--rounding-base);
