@@ -12,6 +12,14 @@ Weathever — учебное погодное SPA на Vue 3, TypeScript, Vite �
 
 ```sh
 npm ci
+```
+
+Если ключ ещё не настроен, скопируй `.env.example` в `.env` и задай переменную
+`VITE_OPENWEATHER_API_KEY`. Ключ можно получить в [личном кабинете OpenWeather](https://home.openweathermap.org/api_keys).
+После изменения ключа перезапусти Vite. Файл `.env` исключён из Git.
+В этом клиентском SPA ключ доступен браузеру и попадает в сборку.
+
+```sh
 npm run dev
 ```
 

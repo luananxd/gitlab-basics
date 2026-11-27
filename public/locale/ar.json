@@ -36,7 +36,8 @@
     "units": "نظام القياس",
     "international": "الدولي",
     "imperial": "الإمبراطوري",
-    "language": "اللغة"
+    "language": "اللغة",
+    "searchError": "تعذّر البحث عن المدن."
   },
   "information": {
     "help": "مساعدة",

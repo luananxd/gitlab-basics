@@ -9,6 +9,7 @@ import HourlyForecastList from '@components/weather/HourlyForecastList.vue';
 import PrimaryWeatherCard from '@components/weather/PrimaryWeatherCard.vue';
 import WeatherSettings from '@components/weather/WeatherSettings.vue';
 
+import { defaultCity } from '@/api/cities';
 import { MEASUREMENT_SYSTEMS } from '@/constants/units';
 import { useMeasurementSystem } from '@/hooks/useMeasurementSystem';
 import {
@@ -31,7 +32,7 @@ const { measurementSystem, changeMeasurementSystem } = useMeasurementSystem();
 
 const date = new Date();
 const selectedDate = ref(date);
-const location = ref('new-york');
+const location = ref(defaultCity);
 
 // Demonstration values use OpenWeather's standard units (K, m/s, m, hPa).
 const baseWeather = {

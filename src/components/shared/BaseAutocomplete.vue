@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T">
 import { ElAutocomplete } from 'element-plus';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import 'element-plus/es/components/autocomplete/style/css';
 
 import BaseIcon from './BaseIcon.vue';
@@ -10,7 +10,10 @@ import type { Icons } from '@/types/icons';
 defineOptions({ inheritAttrs: false });
 
 type Props = {
-  options: readonly { value: string; label: string; search?: string }[];
+  fetchOptions: (query: string, signal: AbortSignal) => Promise<T[]>;
+  optionKey: (option: T) => string;
+  optionLabel: (option: T) => string;
+  errorText: string;
   label: string;
   placeholder?: string;
   icon?: Icons;
@@ -20,45 +23,61 @@ type Props = {
 type Suggestion = { value: string; id: string };
 
 const props = withDefaults(defineProps<Props>(), { placeholder: '', icon: 'location' });
-const model = defineModel<string>({ required: true });
+const model = defineModel<T>({ required: true });
 
 const query = ref('');
-const noResults = ref(false);
+const options = shallowRef<T[]>([]);
+const status = ref<'empty' | 'error'>();
+let request: AbortController | undefined;
+let focused = false;
 
-const selectedLabel = computed(() => props.options.find((option) => option.value === model.value)?.label ?? '');
+const selectedLabel = computed(() => props.optionLabel(model.value));
 
-watch(
-  selectedLabel,
-  (label) => {
-    query.value = label;
-    noResults.value = false;
-  },
-  { immediate: true },
-);
+watch(selectedLabel, restoreSelection, { immediate: true });
+watch(query, cancelSearch, { flush: 'sync' });
+onBeforeUnmount(cancelSearch);
 
-function search(queryString: string, callback: (suggestions: Suggestion[]) => void) {
-  const term = queryString.trim().toLocaleLowerCase();
-  const options = props.options.filter((option) =>
-    `${option.label} ${option.search ?? ''}`.toLocaleLowerCase().includes(term),
-  );
-  noResults.value = options.length === 0;
-  callback(options.map((option) => ({ value: option.label, id: option.value })));
+function cancelSearch() {
+  request?.abort();
+  status.value = undefined;
+}
+
+async function search(text: string, callback: (suggestions: Suggestion[]) => void) {
+  if (!focused || text !== query.value) return;
+  cancelSearch();
+  const controller = new AbortController();
+  request = controller;
+  const term = text.trim();
+  try {
+    const results = text === selectedLabel.value ? [model.value] : await props.fetchOptions(term, controller.signal);
+    if (controller.signal.aborted) return;
+    options.value = results;
+    status.value = term && !results.length ? 'empty' : undefined;
+    callback(results.map((option) => ({ value: props.optionLabel(option), id: props.optionKey(option) })));
+  } catch {
+    if (controller.signal.aborted) return;
+    options.value = [];
+    status.value = 'error';
+    callback([]);
+  }
 }
 
 function select(item: unknown) {
-  if (!item || typeof item !== 'object' || !('id' in item) || typeof item.id !== 'string') return;
-
-  const option = props.options.find((option) => option.value === item.id);
-  if (!option) return;
-
-  model.value = option.value;
-  query.value = option.label;
-  noResults.value = false;
+  if (!item || typeof item !== 'object' || !('id' in item)) return;
+  const option = options.value.find((entry) => props.optionKey(entry) === item.id);
+  if (option === undefined) return;
+  model.value = option;
+  restoreSelection();
 }
 
 function restoreSelection() {
+  cancelSearch();
   query.value = selectedLabel.value;
-  noResults.value = false;
+}
+
+function blur() {
+  focused = false;
+  restoreSelection();
 }
 </script>
 
@@ -70,23 +89,26 @@ function restoreSelection() {
       :aria-label="props.label"
       :placeholder="props.placeholder"
       :fetch-suggestions="search"
-      :debounce="0"
+      :debounce="300"
       :show-arrow="false"
       :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 4] } }] }"
       :select-when-unmatched="false"
       fit-input-width
       popper-class="base-autocomplete__popper"
       @select="select"
-      @blur="restoreSelection"
+      @focus="focused = true"
+      @blur="blur"
     >
       <template #prefix><BaseIcon :name="props.icon" class="base-autocomplete__icon" /></template>
       <template #suffix><BaseIcon name="dropdown-trigger" class="base-autocomplete__trigger" /></template>
       <template #default="{ item }">
-        <span class="base-dropdown-option" :class="{ 'is-selected': item.id === model }">{{ item.value }}</span>
+        <span class="base-dropdown-option" :class="{ 'is-selected': item.id === props.optionKey(model) }">{{
+          item.value
+        }}</span>
       </template>
     </ElAutocomplete>
-    <p v-if="noResults" class="base-autocomplete__empty text text--secondary" role="status">
-      {{ props.noResultsText }}
+    <p v-if="status" class="base-autocomplete__empty text text--secondary" role="status">
+      {{ status === 'error' ? props.errorText : props.noResultsText }}
     </p>
   </div>
 </template>

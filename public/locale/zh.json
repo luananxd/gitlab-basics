@@ -36,7 +36,8 @@
     "units": "计量单位制",
     "international": "国际单位制",
     "imperial": "英制",
-    "language": "语言"
+    "language": "语言",
+    "searchError": "无法搜索城市。"
   },
   "information": {
     "help": "帮助",

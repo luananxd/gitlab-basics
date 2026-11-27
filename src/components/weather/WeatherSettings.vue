@@ -12,9 +12,10 @@ import { useI18n } from 'vue-i18n';
 import BaseAutocomplete from '@components/shared/BaseAutocomplete.vue';
 import BaseSelect from '@components/shared/BaseSelect.vue';
 
+import { searchCities } from '@/api/cities';
 import { useLanguage } from '@/hooks/useLanguage';
-import { getDemoLocationOptions } from '@/libs/locations';
 
+import type { City } from '@/api/cities';
 import type { MeasurementSystem } from '@/types/units';
 
 type Props = {
@@ -27,7 +28,7 @@ type Emits = {
 
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
-const location = defineModel<string>('location', { required: true });
+const location = defineModel<City>('location', { required: true });
 
 const { t } = useI18n();
 const { locale, setLanguage } = useLanguage();
@@ -44,11 +45,18 @@ const languageOptions = [
 ];
 
 const elementLocale = computed(() => elementLocales[locale.value]);
-const locationOptions = computed(() => getDemoLocationOptions(locale.value));
 const unitOptions = computed(() => [
   { value: 'international', label: t('settings.international') },
   { value: 'imperial', label: t('settings.imperial') },
 ]);
+
+function cityLabel(city: City) {
+  return [city.local_names?.[locale.value] ?? city.name, city.state, city.country].filter(Boolean).join(', ');
+}
+
+function cityKey(city: City) {
+  return [city.lat, city.lon].join(',');
+}
 </script>
 
 <template>
@@ -58,7 +66,10 @@ const unitOptions = computed(() => [
         <BaseAutocomplete
           v-model="location"
           class="weather-settings__location"
-          :options="locationOptions"
+          :fetch-options="searchCities"
+          :option-label="cityLabel"
+          :option-key="cityKey"
+          :error-text="t('settings.searchError')"
           :label="t('settings.location')"
           :placeholder="t('settings.searchLocation')"
           :no-results-text="t('settings.noLocations')"

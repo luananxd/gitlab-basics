@@ -36,7 +36,8 @@
     "units": "Система единиц измерения",
     "international": "Международная",
     "imperial": "Имперская",
-    "language": "Язык"
+    "language": "Язык",
+    "searchError": "Не удалось выполнить поиск городов."
   },
   "information": {
     "help": "Справка",

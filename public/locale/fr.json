@@ -36,7 +36,8 @@
     "units": "Système de mesure",
     "international": "International",
     "imperial": "Impérial",
-    "language": "Langue"
+    "language": "Langue",
+    "searchError": "La recherche de villes a échoué."
   },
   "information": {
     "help": "Aide",
