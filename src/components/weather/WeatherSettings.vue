@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ElConfigProvider } from 'element-plus';
 import ar from 'element-plus/es/locale/lang/ar';
-import de from 'element-plus/es/locale/lang/de';
 import en from 'element-plus/es/locale/lang/en';
+import es from 'element-plus/es/locale/lang/es';
 import fr from 'element-plus/es/locale/lang/fr';
-import ru from 'element-plus/es/locale/lang/ru';
+import ko from 'element-plus/es/locale/lang/ko';
 import zh from 'element-plus/es/locale/lang/zh-cn';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -33,15 +33,15 @@ const location = defineModel<City>('location');
 const { t } = useI18n();
 const { locale, setLanguage } = useLanguage();
 
-const elementLocales = { en, fr, de, ar, zh, ru };
+const elementLocales = { en, fr, es, ar, zh, ko };
 
 const languageOptions = [
   { value: 'en', label: 'English' },
   { value: 'fr', label: 'Français' },
-  { value: 'de', label: 'Deutsch' },
-  { value: 'ru', label: 'Русский' },
+  { value: 'es', label: 'Español' },
   { value: 'ar', label: 'العربية' },
   { value: 'zh', label: '中文' },
+  { value: 'ko', label: '한국어' },
 ];
 
 const elementLocale = computed(() => elementLocales[locale.value]);

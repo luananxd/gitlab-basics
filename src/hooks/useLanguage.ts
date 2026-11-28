@@ -3,10 +3,10 @@ import { createI18n } from 'vue-i18n';
 import { SUPPORTED_LANGUAGES } from '@/constants/language';
 
 import arJSON from '../../public/locale/ar.json';
-import deJSON from '../../public/locale/de.json';
 import enJSON from '../../public/locale/en.json';
+import esJSON from '../../public/locale/es.json';
 import frJSON from '../../public/locale/fr.json';
-import ruJSON from '../../public/locale/ru.json';
+import koJSON from '../../public/locale/ko.json';
 import zhJSON from '../../public/locale/zh.json';
 
 import type { Language } from '@/types/language';
@@ -18,10 +18,10 @@ export const i18n = createI18n({
   messages: {
     en: enJSON,
     fr: frJSON,
-    de: deJSON,
-    ru: ruJSON,
+    es: esJSON,
     ar: arJSON,
     zh: zhJSON,
+    ko: koJSON,
   },
 });
 

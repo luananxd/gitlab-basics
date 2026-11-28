@@ -1,0 +1,67 @@
+{
+  "weather": {
+    "today": "오늘",
+    "noHourlyForecast": "선택한 날짜에 남은 3시간 단위 예보가 없습니다.",
+    "dailyForecast": "일별 예보",
+    "hourlyForecast": "시간별 예보",
+    "precipitation": "강수량",
+    "averageTemperature": "평균 기온",
+    "noChartIntervals": "그래프에 표시할 수 있는 온전한 3시간 구간이 없습니다.",
+    "feelsLike": "체감 온도 {temperature}",
+    "wind": "바람",
+    "sunrise": "일출",
+    "sunset": "일몰",
+    "humidity": "습도",
+    "visibility": "가시거리",
+    "pressure": "기압",
+    "conditions": {
+      "Thunderstorm": "뇌우",
+      "Drizzle": "이슬비",
+      "Rain": "비",
+      "Snow": "눈",
+      "Mist": "옅은 안개",
+      "Smoke": "연기",
+      "Haze": "연무",
+      "Dust": "먼지",
+      "Fog": "안개",
+      "Sand": "모래먼지",
+      "Ash": "화산재",
+      "Squall": "돌풍",
+      "Tornado": "토네이도",
+      "Clear": "맑음",
+      "Clouds": "구름 많음"
+    },
+    "loading": "예보를 불러오는 중…",
+    "loadError": "예보를 불러올 수 없습니다.",
+    "retry": "다시 시도"
+  },
+  "settings": {
+    "title": "날씨 설정",
+    "location": "위치",
+    "searchLocation": "도시 검색",
+    "noLocations": "검색 결과가 없습니다",
+    "units": "단위 체계",
+    "international": "국제 단위계",
+    "imperial": "야드파운드법",
+    "language": "언어",
+    "searchError": "도시를 검색할 수 없습니다."
+  },
+  "information": {
+    "help": "도움말",
+    "title": "정보",
+    "description": "Weathever는 간단한 날씨 앱입니다.",
+    "projectLicense": "프로젝트 라이선스",
+    "licenseNotice": "소스 코드에는 MIT 라이선스가 적용됩니다. 외부 리소스와 서비스에는 각각의 라이선스와 이용 약관이 적용됩니다.",
+    "credits": "출처 및 크레디트",
+    "font": "글꼴",
+    "icons": "아이콘",
+    "weather": "날씨 서비스",
+    "apiTerms": "API 문서 및 라이선스",
+    "weatherNotice": "날씨 예보와 도시 검색은 OpenWeather에서 제공합니다.",
+    "close": "닫기"
+  },
+  "units": {
+    "hectopascal": "hPa",
+    "uv": "자외선"
+  }
+}

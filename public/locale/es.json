@@ -1,0 +1,67 @@
+{
+  "weather": {
+    "today": "Hoy",
+    "noHourlyForecast": "No quedan previsiones de tres horas para este día.",
+    "dailyForecast": "Previsión diaria",
+    "hourlyForecast": "Previsión por horas",
+    "precipitation": "Precipitación",
+    "averageTemperature": "Temperatura media",
+    "noChartIntervals": "No hay intervalos completos de tres horas para mostrar en el gráfico.",
+    "feelsLike": "Sensación térmica de {temperature}",
+    "wind": "Viento",
+    "sunrise": "Amanecer",
+    "sunset": "Atardecer",
+    "humidity": "Humedad",
+    "visibility": "Visibilidad",
+    "pressure": "Presión",
+    "conditions": {
+      "Thunderstorm": "Tormenta",
+      "Drizzle": "Llovizna",
+      "Rain": "Lluvia",
+      "Snow": "Nieve",
+      "Mist": "Neblina",
+      "Smoke": "Humo",
+      "Haze": "Calima",
+      "Dust": "Polvo",
+      "Fog": "Niebla",
+      "Sand": "Arena en suspensión",
+      "Ash": "Ceniza volcánica",
+      "Squall": "Turbonada",
+      "Tornado": "Tornado",
+      "Clear": "Cielo despejado",
+      "Clouds": "Nublado"
+    },
+    "loading": "Cargando la previsión…",
+    "loadError": "No se ha podido cargar la previsión.",
+    "retry": "Reintentar"
+  },
+  "settings": {
+    "title": "Ajustes del tiempo",
+    "location": "Ubicación",
+    "searchLocation": "Buscar una ciudad",
+    "noLocations": "No se han encontrado ciudades",
+    "units": "Sistema de unidades",
+    "international": "Internacional",
+    "imperial": "Imperial",
+    "language": "Idioma",
+    "searchError": "No se han podido buscar ciudades."
+  },
+  "information": {
+    "help": "Ayuda",
+    "title": "Información",
+    "description": "Weathever es una aplicación sencilla para consultar el tiempo.",
+    "projectLicense": "Licencia del proyecto",
+    "licenseNotice": "El código fuente se distribuye bajo la licencia MIT. Los recursos y servicios de terceros se rigen por sus propias licencias y condiciones.",
+    "credits": "Fuentes y créditos",
+    "font": "Tipografía",
+    "icons": "Iconos",
+    "weather": "Servicio meteorológico",
+    "apiTerms": "Documentación y licencia de la API",
+    "weatherNotice": "OpenWeather proporciona las previsiones meteorológicas y la búsqueda de ciudades.",
+    "close": "Cerrar"
+  },
+  "units": {
+    "hectopascal": "hPa",
+    "uv": "UV"
+  }
+}
