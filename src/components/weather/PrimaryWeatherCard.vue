@@ -209,6 +209,7 @@ const stats = computed<IStatsItem[]>(() => [
 }
 
 .primary-weather-card__body {
+  container: weather-readings / inline-size;
   min-inline-size: 0;
 }
 
@@ -259,19 +260,14 @@ const stats = computed<IStatsItem[]>(() => [
 
 .primary-weather-card__stat {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4) var(--space-16);
+  gap: var(--space-8);
   min-inline-size: 0;
 }
 
 .primary-weather-card__stat-label {
   display: flex;
-  align-items: center;
-  gap: var(--space-8);
   min-inline-size: 0;
-  flex-shrink: 0;
-  max-inline-size: 100%;
 }
 
 .primary-weather-card__stat-title {
@@ -281,6 +277,7 @@ const stats = computed<IStatsItem[]>(() => [
 
 .primary-weather-card__stat-value {
   margin: 0;
+  white-space: nowrap;
   color: var(--color-text-secondary-100);
 }
 
@@ -302,11 +299,20 @@ const stats = computed<IStatsItem[]>(() => [
     flex: 1 1 0;
     gap: var(--space-8);
   }
+}
 
+@container weather-readings (width >= 26.5rem) {
   .primary-weather-card__stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: auto auto;
+    --icon-text-gap: var(--space-4);
+  }
+}
+
+@container weather-readings (width >= 30rem) {
+  .primary-weather-card__stats {
     gap: var(--space-16);
     padding: var(--space-24);
+    --icon-text-gap: var(--space-8);
   }
 
   .primary-weather-card__stat-title {

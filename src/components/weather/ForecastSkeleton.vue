@@ -16,7 +16,7 @@ const props = defineProps<Props>();
   <div v-else-if="props.variant === 'overview'" class="skeleton-overview" aria-hidden="true">
     <div class="skeleton-overview__card">
       <div class="skeleton-mark skeleton-overview__image" />
-      <div>
+      <div class="skeleton-overview__body">
         <div class="skeleton-overview__summary">
           <span class="skeleton-mark skeleton-overview__temperature" />
           <div class="skeleton-overview__description">
@@ -123,6 +123,10 @@ const props = defineProps<Props>();
   overflow: hidden;
 }
 
+.skeleton-overview__body {
+  container: skeleton-readings / inline-size;
+}
+
 .skeleton-overview__image {
   min-block-size: 140px;
   border-radius: 0;
@@ -185,18 +189,24 @@ const props = defineProps<Props>();
     min-block-size: 280px;
   }
 
-  .skeleton-overview__summary,
-  .skeleton-overview__stats {
+  .skeleton-overview__summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: var(--space-24);
     gap: var(--space-16);
-  }
-
-  .skeleton-overview__summary {
     min-block-size: calc(4.5rem + 2 * var(--space-24));
   }
+}
 
+@container skeleton-readings (width >= 26.5rem) {
   .skeleton-overview__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container skeleton-readings (width >= 30rem) {
+  .skeleton-overview__stats {
+    padding: var(--space-24);
+    gap: var(--space-16);
     --stat-icon-size: var(--space-32);
   }
 }
