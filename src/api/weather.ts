@@ -36,7 +36,7 @@ export async function getForecast(city: City) {
   const today = getCityDayStart(new Date(), utcOffset);
   const byDay = new Map<number, WeatherForecastPeriod[]>([[today, []]]);
 
-  for (const entry of forecast.list) {
+  for (const [index, entry] of forecast.list.entries()) {
     const date = new Date(entry.dt * 1000);
     const midnight = getCityDayStart(date, utcOffset);
     if (midnight < today) {
@@ -44,7 +44,21 @@ export async function getForecast(city: City) {
     }
 
     const periods = byDay.get(midnight) ?? [];
-    periods.push({ date, readings: getReadings(entry), precipitationProbability: entry.pop * 100 });
+    const period: WeatherForecastPeriod = {
+      date,
+      readings: getReadings(entry),
+      precipitationProbability: entry.pop * 100,
+    };
+    const next = forecast.list.at(index + 1);
+    if (next && next.dt - entry.dt === 3 * 3600) {
+      // OpenWeather reports the preceding three hours of rain and snow at the end of the interval.
+      period.interval = {
+        endDate: new Date(next.dt * 1000),
+        averageTemperature: (entry.main.temp + next.main.temp) / 2,
+        precipitationMm: (next.rain?.['3h'] ?? 0) + (next.snow?.['3h'] ?? 0),
+      };
+    }
+    periods.push(period);
     byDay.set(midnight, periods);
   }
 

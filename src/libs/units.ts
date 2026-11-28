@@ -60,11 +60,16 @@ function formatUnit({ value, unit, language, fractionDigits }: UnitFormatOptions
   }).format(value);
 }
 
-export function formatTemperature(kelvin: number, system: MeasurementSystem, language: string): string {
+export function formatTemperature(
+  kelvin: number,
+  system: MeasurementSystem,
+  language: string,
+  fractionDigits = 0,
+): string {
   return formatUnit({
     value: system === 'imperial' ? kelvinToFahrenheit(kelvin) : kelvinToCelsius(kelvin),
     unit: MEASUREMENT_SYSTEMS[system].temperature,
-    fractionDigits: 0,
+    fractionDigits,
     language,
   });
 }

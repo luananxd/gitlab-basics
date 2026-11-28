@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import MainLayout from '@components/layouts/MainLayout.vue';
 import BaseCard from '@components/shared/BaseCard.vue';
 import DailyForecastList from '@components/weather/DailyForecastList.vue';
+import ForecastChart from '@components/weather/ForecastChart.vue';
 import ForecastSkeleton from '@components/weather/ForecastSkeleton.vue';
 import HourlyForecastList from '@components/weather/HourlyForecastList.vue';
 import PrimaryWeatherCard from '@components/weather/PrimaryWeatherCard.vue';
@@ -116,12 +117,13 @@ function loadForecast() {
               </button>
             </template>
             <ForecastSkeleton v-if="!forecast" variant="chart" />
-            <p v-else-if="!hourlyWeather.length" class="text">{{ t('weather.noHourlyForecast') }}</p>
-            <div v-else class="hourly-forecast__chart">
-              <span class="hourly-forecast__placeholder text text--secondary">
-                {{ t('weather.chartPlaceholder') }}
-              </span>
-            </div>
+            <ForecastChart
+              v-else-if="selectedForecast?.periods.length"
+              :periods="selectedForecast.periods"
+              :utc-offset="utcOffset"
+              :measurement-system="measurementSystem"
+            />
+            <p v-else class="text">{{ t('weather.noHourlyForecast') }}</p>
             <HourlyForecastList v-if="!forecast || hourlyWeather.length" :hours="hourlyWeather" />
           </BaseCard>
         </div>
@@ -188,28 +190,6 @@ function loadForecast() {
 .hourly-forecast {
   block-size: 100%;
   min-block-size: 36.125rem;
-}
-
-.hourly-forecast__chart {
-  display: grid;
-  flex: 1 1 0;
-  place-items: center;
-  min-inline-size: 0;
-  min-block-size: 15rem;
-  border-radius: var(--rounding-base);
-  background-color: var(--color-surface-secondary-100);
-  background-image:
-    linear-gradient(var(--color-surface-main-100) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-surface-main-100) 1px, transparent 1px);
-  background-size: var(--space-32) var(--space-32);
-}
-
-.hourly-forecast__placeholder {
-  padding: var(--space-8) var(--space-12);
-  border-radius: var(--rounding-base);
-  background-color: var(--color-surface-main-100);
-  color: var(--color-text-secondary-100);
-  text-align: center;
 }
 
 @media (--desktop) {

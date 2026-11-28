@@ -38,6 +38,11 @@ export type WeatherForecastPeriod = {
   date: Date;
   readings: WeatherReadings;
   precipitationProbability: number;
+  interval?: {
+    endDate: Date;
+    averageTemperature: number;
+    precipitationMm: number;
+  };
 };
 
 /** Three-hour period: date is the first hour and endDate is the last labeled hour (for example, 00–02). */
@@ -67,5 +72,10 @@ export type CurrentWeatherResponse = {
 
 export type ForecastResponse = {
   city: { timezone: number };
-  list: (CurrentWeatherResponse & { dt: number; pop: number })[];
+  list: (CurrentWeatherResponse & {
+    dt: number;
+    pop: number;
+    rain?: { '3h': number };
+    snow?: { '3h': number };
+  })[];
 };
