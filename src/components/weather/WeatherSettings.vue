@@ -15,7 +15,7 @@ import BaseSelect from '@components/shared/BaseSelect.vue';
 import { searchCities } from '@/api/cities';
 import { useLanguage } from '@/hooks/useLanguage';
 
-import type { City } from '@/api/cities';
+import type { City } from '@/types/cities';
 import type { MeasurementSystem } from '@/types/units';
 
 type Props = {
@@ -28,7 +28,7 @@ type Emits = {
 
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
-const location = defineModel<City>('location', { required: true });
+const location = defineModel<City>('location');
 
 const { t } = useI18n();
 const { locale, setLanguage } = useLanguage();
@@ -51,7 +51,7 @@ const unitOptions = computed(() => [
 ]);
 
 function cityLabel(city: City) {
-  return [city.local_names?.[locale.value] ?? city.name, city.state, city.country].filter(Boolean).join(', ');
+  return [city.name, city.country].filter(Boolean).join(', ');
 }
 
 function cityKey(city: City) {

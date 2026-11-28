@@ -31,8 +31,6 @@
     },
     "loading": "Chargement des prévisions…",
     "loadError": "Impossible de charger les prévisions.",
-    "missingKey": "Renseignez VITE_OPENWEATHER_API_KEY pour charger les prévisions.",
-    "rejectedKey": "OpenWeather a refusé la clé API. Vérifiez qu’elle est active.",
     "retry": "Réessayer"
   },
   "settings": {

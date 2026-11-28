@@ -1,45 +1,44 @@
-import { isNumber, isRecord, requestOpenWeather } from './openweather';
+import { getCurrentCoordinates } from '@/libs/geolocation';
 
-import type { Language } from '@/types/language';
+import { requestOpenWeatherAPI } from './openweather';
 
-export type City = {
-  name: string;
-  local_names?: Partial<Record<Language, string>>;
-  country: string;
-  state?: string;
-  lat: number;
-  lon: number;
+import type { City } from '@/types/cities';
+
+const DEFAULT_CITY: City = {
+  name: 'London',
+  country: 'GB',
+  lat: 51.5074,
+  lon: -0.1278,
 };
 
-// Kemerovo, OpenWeather city 1503901.
-export const defaultCity: City = {
-  name: 'Kemerovo',
-  local_names: { ru: 'Кемерово', zh: '克麦罗沃', ar: 'كيميروفو', fr: 'Kemerovo', de: 'Kemerowo' },
-  country: 'RU',
-  lat: 55.35417,
-  lon: 86.10435,
-};
+export async function searchCities(query: string): Promise<City[]> {
+  const q = query.trim();
+  if (q.length < 3) return [];
 
-function isCity(value: unknown): value is City {
-  return (
-    isRecord(value) &&
-    typeof value.name === 'string' &&
-    typeof value.country === 'string' &&
-    isNumber(value.lat) &&
-    isNumber(value.lon) &&
-    (value.state === undefined || typeof value.state === 'string') &&
-    (value.local_names === undefined ||
-      (isRecord(value.local_names) && Object.values(value.local_names).every((name) => typeof name === 'string')))
-  );
+  return requestOpenWeatherAPI<City[]>('/geo/1.0/direct', { q, limit: '5' });
 }
 
-export async function searchCities(query: string, signal: AbortSignal): Promise<City[]> {
-  const q = query.trim();
-  if (!q) return [];
-  const data = await requestOpenWeather('/geo/1.0/direct', { q, limit: '5' }, signal);
-  if (!Array.isArray(data) || !data.every(isCity)) {
-    throw new Error('Invalid OpenWeather city response');
-  }
+async function findCityByLocation() {
+  const { latitude, longitude } = await getCurrentCoordinates();
+  const cities = await requestOpenWeatherAPI<City[]>('/geo/1.0/reverse', {
+    lat: String(latitude),
+    lon: String(longitude),
+    limit: '1',
+  });
+  return cities.at(0);
+}
 
-  return data;
+export async function getCurrentCity(): Promise<City> {
+  let timer: number | undefined;
+  const timeout = new Promise<City>((resolve) => {
+    timer = window.setTimeout(resolve, 10_000, DEFAULT_CITY);
+  });
+
+  try {
+    return (await Promise.race([findCityByLocation(), timeout])) ?? DEFAULT_CITY;
+  } catch {
+    return DEFAULT_CITY;
+  } finally {
+    window.clearTimeout(timer);
+  }
 }

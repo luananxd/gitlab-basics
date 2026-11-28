@@ -27,7 +27,6 @@ export default defineConfigWithVueTs(
           minimumDescriptionLength: 3,
         },
       ],
-      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       '@typescript-eslint/consistent-type-imports': [
         'error',
         { prefer: 'type-imports', fixStyle: 'separate-type-imports' },

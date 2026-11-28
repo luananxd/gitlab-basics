@@ -31,8 +31,6 @@
     },
     "loading": "Загружаем прогноз…",
     "loadError": "Не удалось загрузить прогноз.",
-    "missingKey": "Для загрузки прогноза укажите VITE_OPENWEATHER_API_KEY.",
-    "rejectedKey": "OpenWeather отклонил API-ключ. Проверьте, активен ли он.",
     "retry": "Повторить"
   },
   "settings": {

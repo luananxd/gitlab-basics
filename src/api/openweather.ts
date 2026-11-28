@@ -1,39 +1,18 @@
-export class OpenWeatherKeyError extends Error {
-  readonly reason: 'missingKey' | 'rejectedKey';
+const API_KEY = (import.meta.env.VITE_OPENWEATHER_API_KEY as string | undefined)?.trim();
+const BASE_URL = 'https://api.openweathermap.org';
 
-  constructor(reason: OpenWeatherKeyError['reason']) {
-    super(reason);
-    this.reason = reason;
-  }
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-export function isNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
-}
-
-export async function requestOpenWeather(
-  path: string,
-  params: Record<string, string>,
-  signal: AbortSignal,
-): Promise<unknown> {
-  const key: unknown = import.meta.env.VITE_OPENWEATHER_API_KEY;
-  if (typeof key !== 'string' || !key.trim()) {
-    throw new OpenWeatherKeyError('missingKey');
+export async function requestOpenWeatherAPI<Data>(path: string, params: Record<string, string>): Promise<Data> {
+  if (!API_KEY) {
+    throw new Error('VITE_OPENWEATHER_API_KEY is missing');
   }
 
-  const url = new URL(path, 'https://api.openweathermap.org');
-  url.search = new URLSearchParams({ ...params, appid: key.trim() }).toString();
-  const response = await fetch(url, { signal });
-  if (response.status === 401) {
-    throw new OpenWeatherKeyError('rejectedKey');
-  }
+  const url = new URL(path, BASE_URL);
+  url.search = new URLSearchParams({ ...params, appid: API_KEY }).toString();
+  const response = await fetch(url);
+
   if (!response.ok) {
-    throw new Error(`OpenWeather HTTP ${String(response.status)}`);
+    throw new Error(`Invalid response: ${String(response.status)} ${response.statusText}`);
   }
 
-  return response.json();
+  return response.json() as Promise<Data>;
 }

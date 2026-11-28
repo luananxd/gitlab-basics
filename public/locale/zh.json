@@ -31,8 +31,6 @@
     },
     "loading": "正在加载天气预报…",
     "loadError": "无法加载天气预报。",
-    "missingKey": "请设置 VITE_OPENWEATHER_API_KEY 以加载天气预报。",
-    "rejectedKey": "OpenWeather 拒绝了 API 密钥。请确认密钥已激活。",
     "retry": "重试"
   },
   "settings": {

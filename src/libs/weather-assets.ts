@@ -1,4 +1,4 @@
-import { WeatherIconCode } from '@/types/weather';
+import { ILLUSTRATION_NAMES, WEATHER_ICONS } from '@/constants/weather';
 
 import type { Icons } from '@/types/icons';
 import type { ResponsiveImage } from '@/types/images';
@@ -9,24 +9,6 @@ const illustrations = import.meta.glob<ResponsiveImage>('/src/assets/images/weat
   import: 'default',
   query: '?responsive',
 });
-
-const ILLUSTRATION_NAMES: Record<WeatherType, string> = {
-  Thunderstorm: 'thunderstorm',
-  Drizzle: 'drizzle',
-  Rain: 'rain',
-  Snow: 'snow',
-  Mist: 'mist',
-  Smoke: 'smoke',
-  Haze: 'daze',
-  Dust: 'dust',
-  Fog: 'fog',
-  Sand: 'sand',
-  Ash: 'ash',
-  Squall: 'squall',
-  Tornado: 'tornado',
-  Clear: 'clear',
-  Clouds: 'clouds',
-};
 
 /**
  * Selects responsive image sources by weather group and explicit day or night period.
@@ -41,27 +23,6 @@ export function getWeatherIllustration(weatherType: WeatherType, period: DayPeri
 
   return illustrations[`/src/assets/images/weather/${name}.png`];
 }
-
-const WEATHER_ICONS = {
-  [WeatherIconCode.ClearSkyDay]: 'weather-clear-sky',
-  [WeatherIconCode.ClearSkyNight]: 'weather-clear-sky',
-  [WeatherIconCode.FewCloudsDay]: 'weather-few-clouds',
-  [WeatherIconCode.FewCloudsNight]: 'weather-few-clouds',
-  [WeatherIconCode.ScatteredCloudsDay]: 'weather-scattered-clouds',
-  [WeatherIconCode.ScatteredCloudsNight]: 'weather-scattered-clouds',
-  [WeatherIconCode.BrokenCloudsDay]: 'weather-broken-clouds',
-  [WeatherIconCode.BrokenCloudsNight]: 'weather-broken-clouds',
-  [WeatherIconCode.ShowerRainDay]: 'weather-shower-rain',
-  [WeatherIconCode.ShowerRainNight]: 'weather-shower-rain',
-  [WeatherIconCode.RainDay]: 'weather-rain',
-  [WeatherIconCode.RainNight]: 'weather-rain',
-  [WeatherIconCode.ThunderstormDay]: 'weather-thunderstorm',
-  [WeatherIconCode.ThunderstormNight]: 'weather-thunderstorm',
-  [WeatherIconCode.SnowDay]: 'weather-snow',
-  [WeatherIconCode.SnowNight]: 'weather-snow',
-  [WeatherIconCode.MistDay]: 'weather-mist',
-  [WeatherIconCode.MistNight]: 'weather-mist',
-} satisfies Record<WeatherIconCode, Icons>;
 
 /**
  * Maps an OpenWeather icon code to a project SVG.

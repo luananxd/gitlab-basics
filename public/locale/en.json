@@ -31,8 +31,6 @@
     },
     "loading": "Loading forecast…",
     "loadError": "Could not load the forecast.",
-    "missingKey": "Set VITE_OPENWEATHER_API_KEY to load the forecast.",
-    "rejectedKey": "OpenWeather rejected the API key. Check that it is active.",
     "retry": "Retry"
   },
   "settings": {

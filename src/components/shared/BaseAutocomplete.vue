@@ -10,7 +10,7 @@ import type { Icons } from '@/types/icons';
 defineOptions({ inheritAttrs: false });
 
 type Props = {
-  fetchOptions: (query: string, signal: AbortSignal) => Promise<T[]>;
+  fetchOptions: (query: string) => Promise<T[]>;
   optionKey: (option: T) => string;
   optionLabel: (option: T) => string;
   errorText: string;
@@ -23,47 +23,53 @@ type Props = {
 type Suggestion = { value: string; id: string };
 
 const props = withDefaults(defineProps<Props>(), { placeholder: '', icon: 'location' });
-const model = defineModel<T>({ required: true });
+const model = defineModel<T>();
 
 const query = ref('');
 const options = shallowRef<T[]>([]);
 const status = ref<'empty' | 'error'>();
-let request: AbortController | undefined;
-let focused = false;
+let searchVersion = 0;
 
-const selectedLabel = computed(() => props.optionLabel(model.value));
+const selectedLabel = computed(() => (model.value === undefined ? '' : props.optionLabel(model.value)));
 
-watch(selectedLabel, restoreSelection, { immediate: true });
-watch(query, cancelSearch, { flush: 'sync' });
-onBeforeUnmount(cancelSearch);
+watch(
+  selectedLabel,
+  (label, previous = '') => {
+    if (query.value === previous) {
+      query.value = label;
+    }
+  },
+  { immediate: true },
+);
+watch(query, resetSearch, { flush: 'sync' });
+onBeforeUnmount(resetSearch);
 
-function cancelSearch() {
-  request?.abort();
+function resetSearch() {
+  searchVersion++;
   status.value = undefined;
 }
 
 async function search(text: string, callback: (suggestions: Suggestion[]) => void) {
-  if (!focused || text !== query.value) return;
-  cancelSearch();
-  const controller = new AbortController();
-  request = controller;
+  if (text !== query.value) return;
+  resetSearch();
+  const version = searchVersion;
   const term = text.trim();
   try {
-    const results = text === selectedLabel.value ? [model.value] : await props.fetchOptions(term, controller.signal);
-    if (controller.signal.aborted) return;
+    const results =
+      model.value !== undefined && text === selectedLabel.value ? [model.value] : await props.fetchOptions(term);
+    if (version !== searchVersion) return;
     options.value = results;
     status.value = term && !results.length ? 'empty' : undefined;
     callback(results.map((option) => ({ value: props.optionLabel(option), id: props.optionKey(option) })));
   } catch {
-    if (controller.signal.aborted) return;
+    if (version !== searchVersion) return;
     options.value = [];
     status.value = 'error';
     callback([]);
   }
 }
 
-function select(item: unknown) {
-  if (!item || typeof item !== 'object' || !('id' in item)) return;
+function select(item: Record<string, unknown>) {
   const option = options.value.find((entry) => props.optionKey(entry) === item.id);
   if (option === undefined) return;
   model.value = option;
@@ -71,13 +77,8 @@ function select(item: unknown) {
 }
 
 function restoreSelection() {
-  cancelSearch();
+  resetSearch();
   query.value = selectedLabel.value;
-}
-
-function blur() {
-  focused = false;
-  restoreSelection();
 }
 </script>
 
@@ -96,15 +97,16 @@ function blur() {
       fit-input-width
       popper-class="base-autocomplete__popper"
       @select="select"
-      @focus="focused = true"
-      @blur="blur"
+      @blur="restoreSelection"
     >
       <template #prefix><BaseIcon :name="props.icon" class="base-autocomplete__icon" /></template>
       <template #suffix><BaseIcon name="dropdown-trigger" class="base-autocomplete__trigger" /></template>
       <template #default="{ item }">
-        <span class="base-dropdown-option" :class="{ 'is-selected': item.id === props.optionKey(model) }">{{
-          item.value
-        }}</span>
+        <span
+          class="base-dropdown-option"
+          :class="{ 'is-selected': model !== undefined && item.id === props.optionKey(model) }"
+          >{{ item.value }}</span
+        >
       </template>
     </ElAutocomplete>
     <p v-if="status" class="base-autocomplete__empty text text--secondary" role="status">

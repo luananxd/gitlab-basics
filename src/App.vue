@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, onMounted, ref, shallowRef, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import MainLayout from '@components/layouts/MainLayout.vue';
@@ -10,24 +10,22 @@ import HourlyForecastList from '@components/weather/HourlyForecastList.vue';
 import PrimaryWeatherCard from '@components/weather/PrimaryWeatherCard.vue';
 import WeatherSettings from '@components/weather/WeatherSettings.vue';
 
-import { defaultCity } from '@/api/cities';
-import { OpenWeatherKeyError } from '@/api/openweather';
-import { getWeather } from '@/api/weather';
+import { getCurrentCity } from '@/api/cities';
+import { getForecast } from '@/api/weather';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useMeasurementSystem } from '@/hooks/useMeasurementSystem';
 import { formatPercentage, formatTemperature } from '@/libs/units';
 
+import type { City } from '@/types/cities';
 import type { DailyForecast, HourlyForecast } from '@/types/weather';
 
 const { t } = useI18n();
 const { locale } = useLanguage();
 const { measurementSystem, changeMeasurementSystem } = useMeasurementSystem();
 
-const location = ref(defaultCity);
-const forecast = shallowRef<Awaited<ReturnType<typeof getWeather>>>();
+const location = shallowRef<City>();
+const forecast = shallowRef<Awaited<ReturnType<typeof getForecast>> | null>();
 const selectedDate = ref(new Date());
-const error = ref<'weather.loadError' | `weather.${OpenWeatherKeyError['reason']}`>();
-const attempt = ref(0);
 
 const selectedForecast = computed(() =>
   forecast.value?.days.find((day) => day.date.getTime() === selectedDate.value.getTime()),
@@ -60,36 +58,39 @@ const hourlyWeather = computed<HourlyForecast[]>(() =>
   })),
 );
 
-watch(
-  [location, attempt],
-  async ([city], previous, onCleanup) => {
-    const controller = new AbortController();
-    onCleanup(() => {
-      controller.abort();
-    });
-    forecast.value = undefined;
-    error.value = undefined;
-    try {
-      const result = await getWeather(city, controller.signal);
-      if (controller.signal.aborted) return;
-      const first = result.days[0];
-      if (city !== previous[0] || !result.days.some((day) => day.date.getTime() === selectedDate.value.getTime())) {
-        selectedDate.value = first.date;
-      }
+onMounted(async () => {
+  const city = await getCurrentCity();
+  location.value ??= city;
+});
+
+watchEffect(loadForecast);
+
+function loadForecast() {
+  const city = location.value;
+  if (!city) return;
+
+  forecast.value = undefined;
+  getForecast(city)
+    .then((result) => {
+      if (location.value !== city) return;
       forecast.value = result;
-    } catch (cause) {
-      if (controller.signal.aborted) return;
-      error.value = cause instanceof OpenWeatherKeyError ? `weather.${cause.reason}` : 'weather.loadError';
-    }
-  },
-  { immediate: true },
-);
+      selectedDate.value = result.days[0].date;
+    })
+    .catch(() => {
+      if (location.value === city) {
+        forecast.value = null;
+      }
+    });
+}
 </script>
 
 <template>
   <MainLayout>
-    <span class="forecast-status" role="status">{{ error ? t(error) : !forecast ? t('weather.loading') : '' }}</span>
-    <div class="forecast" :aria-busy="!forecast && !error">
+    <span class="forecast-status" role="status">
+      <template v-if="forecast === undefined">{{ t('weather.loading') }}</template>
+      <template v-else-if="forecast === null">{{ t('weather.loadError') }}</template>
+    </span>
+    <div class="forecast" :aria-busy="forecast === undefined">
       <DailyForecastList v-model="selectedDate" :days="dailyWeather" />
       <div class="weather-dashboard">
         <PrimaryWeatherCard
@@ -110,12 +111,7 @@ watch(
         <div class="hourly-forecast-cnt">
           <BaseCard class="hourly-forecast" :title="t('weather.hourlyForecast')">
             <template #action>
-              <button
-                v-if="error && error !== 'weather.missingKey'"
-                class="forecast-retry"
-                type="button"
-                @click="attempt++"
-              >
+              <button v-if="forecast === null" class="forecast-retry" type="button" @click="loadForecast">
                 {{ t('weather.retry') }}
               </button>
             </template>

@@ -31,8 +31,6 @@
     },
     "loading": "جارٍ تحميل التوقعات…",
     "loadError": "تعذّر تحميل توقعات الطقس.",
-    "missingKey": "اضبط VITE_OPENWEATHER_API_KEY لتحميل التوقعات.",
-    "rejectedKey": "رفض OpenWeather مفتاح API. تحقق من تفعيله.",
     "retry": "إعادة المحاولة"
   },
   "settings": {
