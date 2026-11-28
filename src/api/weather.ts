@@ -1,4 +1,5 @@
 import { getCityDayStart } from '@/libs/dates';
+import { estimateSunTimes } from '@/libs/sun';
 
 import { requestOpenWeatherAPI } from './openweather';
 
@@ -62,10 +63,26 @@ export async function getForecast(city: City) {
     byDay.set(midnight, periods);
   }
 
-  const days = [...byDay].slice(0, 5).map(([midnight, periods]) => ({
-    date: new Date(midnight),
-    summary: midnight === today ? getReadings(current) : nearestToNoon(periods, midnight),
-    periods,
-  }));
+  const days = [...byDay].slice(0, 5).map(([midnight, periods]) => {
+    const apiTime = (timestamps: (number | undefined)[]) => {
+      for (const seconds of timestamps) {
+        if (seconds === undefined || seconds <= 0) {
+          continue;
+        }
+        const date = new Date(seconds * 1000);
+        if (getCityDayStart(date, utcOffset) === midnight) return date;
+      }
+    };
+    const sunrise = apiTime([current.sys?.sunrise, forecast.city.sunrise]);
+    const sunset = apiTime([current.sys?.sunset, forecast.city.sunset]);
+    const estimate = sunrise && sunset ? undefined : estimateSunTimes(midnight, city.lat, city.lon);
+    return {
+      date: new Date(midnight),
+      sunrise: sunrise ?? estimate?.sunrise,
+      sunset: sunset ?? estimate?.sunset,
+      summary: midnight === today ? getReadings(current) : nearestToNoon(periods, midnight),
+      periods,
+    };
+  });
   return { utcOffset, days };
 }

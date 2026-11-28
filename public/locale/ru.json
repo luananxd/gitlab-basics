@@ -12,8 +12,8 @@
     "humidity": "Влажность",
     "visibility": "Видимость",
     "pressure": "Давление",
-    "uvIndex": "УФ-индекс",
-    "dewPoint": "Точка росы",
+    "sunrise": "Рассвет",
+    "sunset": "Закат",
     "conditions": {
       "Thunderstorm": "Гроза",
       "Drizzle": "Морось",

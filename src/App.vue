@@ -101,6 +101,8 @@ function loadForecast() {
           :temperature="selectedForecast.summary.temperature"
           :feels-like="selectedForecast.summary.feelsLike"
           :wind-speed="selectedForecast.summary.windSpeed"
+          :sunrise="selectedForecast.sunrise"
+          :sunset="selectedForecast.sunset"
           :humidity="selectedForecast.summary.humidity"
           :visibility="selectedForecast.summary.visibility ?? Number.NaN"
           :pressure="selectedForecast.summary.pressure"

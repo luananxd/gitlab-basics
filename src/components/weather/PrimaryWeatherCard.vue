@@ -7,7 +7,7 @@ import IconText from '@components/shared/IconText.vue';
 
 import { useLanguage } from '@/hooks/useLanguage';
 import { useWeatherAssets } from '@/hooks/useWeatherAssets';
-import { formatDayOfMonthAndMonth, formatISODateTime, formatRelativeDayOrWeekday } from '@/libs/dates';
+import { formatDayOfMonthAndMonth, formatHour, formatISODateTime, formatRelativeDayOrWeekday } from '@/libs/dates';
 import {
   formatNumber,
   formatPercentage,
@@ -33,6 +33,8 @@ type Props = {
   temperature: number;
   feelsLike: number;
   windSpeed: number;
+  sunrise?: Date;
+  sunset?: Date;
   humidity: number;
   visibility: number;
   pressure: number;
@@ -89,14 +91,14 @@ const stats = computed<IStatsItem[]>(() => [
     icon: 'pressure',
   },
   {
-    label: t('weather.uvIndex'),
-    value: '—',
-    icon: 'uf-index',
+    label: t('weather.sunrise'),
+    value: props.sunrise ? formatHour(props.sunrise, locale.value, props.utcOffset) : '—',
+    icon: 'weather-clear-sky',
   },
   {
-    label: t('weather.dewPoint'),
-    value: '—',
-    icon: 'drop',
+    label: t('weather.sunset'),
+    value: props.sunset ? formatHour(props.sunset, locale.value, props.utcOffset) : '—',
+    icon: 'weather-clear-sky',
   },
 ]);
 </script>

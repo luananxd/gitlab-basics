@@ -9,11 +9,11 @@
     "noChartIntervals": "Aucun intervalle complet de trois heures à afficher sur le graphique.",
     "feelsLike": "Ressenti {temperature}",
     "wind": "Vent",
+    "sunrise": "Lever du soleil",
+    "sunset": "Coucher du soleil",
     "humidity": "Humidité",
     "visibility": "Visibilité",
     "pressure": "Pression",
-    "uvIndex": "Indice UV",
-    "dewPoint": "Point de rosée",
     "conditions": {
       "Thunderstorm": "Orage",
       "Drizzle": "Bruine",

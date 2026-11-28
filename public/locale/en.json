@@ -9,11 +9,11 @@
     "noChartIntervals": "No complete three-hour intervals are available to plot.",
     "feelsLike": "Feels like {temperature}",
     "wind": "Wind",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset",
     "humidity": "Humidity",
     "visibility": "Visibility",
     "pressure": "Pressure",
-    "uvIndex": "UV Index",
-    "dewPoint": "Dew Point",
     "conditions": {
       "Thunderstorm": "Thunderstorm",
       "Drizzle": "Drizzle",

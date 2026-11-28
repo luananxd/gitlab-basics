@@ -58,7 +58,7 @@ export type HourlyForecast = {
   };
 };
 
-export type CurrentWeatherResponse = {
+type WeatherResponse = {
   weather: [WeatherCondition, ...WeatherCondition[]];
   main: {
     temp: number;
@@ -70,9 +70,12 @@ export type CurrentWeatherResponse = {
   visibility?: number;
 };
 
+type SunTimesResponse = { sunrise?: number; sunset?: number };
+export type CurrentWeatherResponse = WeatherResponse & { sys?: SunTimesResponse };
+
 export type ForecastResponse = {
-  city: { timezone: number };
-  list: (CurrentWeatherResponse & {
+  city: { timezone: number } & SunTimesResponse;
+  list: (WeatherResponse & {
     dt: number;
     pop: number;
     rain?: { '3h': number };

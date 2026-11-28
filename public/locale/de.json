@@ -12,8 +12,8 @@
     "humidity": "Luftfeuchtigkeit",
     "visibility": "Sichtweite",
     "pressure": "Luftdruck",
-    "uvIndex": "UV-Index",
-    "dewPoint": "Taupunkt",
+    "sunrise": "Sonnenaufgang",
+    "sunset": "Sonnenuntergang",
     "conditions": {
       "Thunderstorm": "Gewitter",
       "Drizzle": "Nieselregen",

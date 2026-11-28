@@ -9,11 +9,11 @@
     "noChartIntervals": "لا تتوفر فترات كاملة من ثلاث ساعات لعرضها في الرسم البياني.",
     "feelsLike": "المحسوسة {temperature}",
     "wind": "الرياح",
+    "sunrise": "الشروق",
+    "sunset": "الغروب",
     "humidity": "الرطوبة",
     "visibility": "الرؤية",
     "pressure": "الضغط",
-    "uvIndex": "مؤشر الأشعة فوق البنفسجية",
-    "dewPoint": "نقطة الندى",
     "conditions": {
       "Thunderstorm": "عاصفة رعدية",
       "Drizzle": "رذاذ",

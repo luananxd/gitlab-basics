@@ -9,11 +9,11 @@
     "noChartIntervals": "没有可用于绘图的完整三小时时段。",
     "feelsLike": "体感温度 {temperature}",
     "wind": "风速",
+    "sunrise": "日出",
+    "sunset": "日落",
     "humidity": "湿度",
     "visibility": "能见度",
     "pressure": "气压",
-    "uvIndex": "紫外线指数",
-    "dewPoint": "露点",
     "conditions": {
       "Thunderstorm": "雷暴",
       "Drizzle": "毛毛雨",
