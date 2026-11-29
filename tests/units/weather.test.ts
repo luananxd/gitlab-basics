@@ -20,7 +20,7 @@ function unixSeconds(time: string): number {
 function currentWeather(temperature = 280): CurrentWeatherResponse {
   return {
     weather: [{ id: 800, main: 'Clear', icon: '01d' }],
-    main: { temp: temperature, feels_like: temperature, pressure: 1013, humidity: 60 },
+    main: { temp: temperature, feels_like: temperature - 2, pressure: 1013, humidity: 60 },
     wind: { speed: 2 },
   };
 }
@@ -53,7 +53,7 @@ describe('getForecast', () => {
     vi.useRealTimers();
   });
 
-  it('WEATHER-01 groups periods at city midnight and keeps the first five local dates', async () => {
+  it('groups periods at city midnight and keeps the first five local dates', async () => {
     vi.setSystemTime(new Date('2025-01-01T20:00Z'));
     const midnight = '2025-01-01T18:30Z';
     const list = [
@@ -78,7 +78,7 @@ describe('getForecast', () => {
   it.each([
     { scenario: 'local noon', noon: [entry('2025-01-02T09:00Z', 282)], expected: 282 },
     { scenario: 'the earlier of two equally close periods', noon: [], expected: 281 },
-  ])('WEATHER-02 uses current readings for today and $scenario for tomorrow', async ({ noon, expected }) => {
+  ])('uses current readings for today and $scenario for tomorrow', async ({ noon, expected }) => {
     const list = [
       entry('2025-01-01T09:00Z', 290),
       entry('2025-01-02T06:00Z', 281),
@@ -95,28 +95,25 @@ describe('getForecast', () => {
   it.each([
     { scenario: 'rain and snow', precipitation: { rain: { '3h': 2 }, snow: { '3h': 0.5 } }, expectedMm: 2.5 },
     { scenario: 'no precipitation', precipitation: {}, expectedMm: 0 },
-  ])(
-    'WEATHER-03 uses the next reading for a midnight interval with $scenario',
-    async ({ precipitation, expectedMm }) => {
-      const start = entry('2025-01-01T21:00Z', 278);
-      start.weather = [{ id: 500, main: 'Rain', icon: '10n' }];
-      start.pop = 0.35;
-      start.rain = { '3h': 9 };
-      const end = { ...entry('2025-01-02T00:00Z', 282), ...precipitation };
-      respondWith(currentWeather(), { city: { timezone: 0 }, list: [start, end] });
+  ])('uses the next reading for a midnight interval with $scenario', async ({ precipitation, expectedMm }) => {
+    const start = entry('2025-01-01T21:00Z', 278);
+    start.weather = [{ id: 500, main: 'Rain', icon: '10n' }];
+    start.pop = 0.35;
+    start.rain = { '3h': 9 };
+    const end = { ...entry('2025-01-02T00:00Z', 282), ...precipitation };
+    respondWith(currentWeather(), { city: { timezone: 0 }, list: [start, end] });
 
-      const { days } = await getForecast(city);
+    const { days } = await getForecast(city);
 
-      expect(days[0].periods[0]).toMatchObject({
-        date: new Date('2025-01-01T21:00Z'),
-        readings: { period: 'night' },
-        precipitationProbability: 35,
-        interval: { endDate: new Date('2025-01-02T00:00Z'), averageTemperature: 280, precipitationMm: expectedMm },
-      });
-    },
-  );
+    expect(days[0].periods[0]).toMatchObject({
+      date: new Date('2025-01-01T21:00Z'),
+      readings: { period: 'night' },
+      precipitationProbability: 35,
+      interval: { endDate: new Date('2025-01-02T00:00Z'), averageTemperature: 280, precipitationMm: expectedMm },
+    });
+  });
 
-  it('WEATHER-04 keeps both periods without an interval across a gap or after the last entry', async () => {
+  it('keeps both periods without an interval across a gap or after the last entry', async () => {
     const times = ['2025-01-01T09:00Z', '2025-01-01T15:00Z'];
     respondWith(currentWeather(), { city: { timezone: 0 }, list: times.map((time) => entry(time)) });
 
@@ -129,7 +126,7 @@ describe('getForecast', () => {
     }
   });
 
-  it('WEATHER-05 returns today with current conditions when there are no forecast periods', async () => {
+  it('returns today with current conditions when there are no forecast periods', async () => {
     respondWith(currentWeather(284), { city: { timezone: 0 }, list: [] });
 
     const { days } = await getForecast(city);
@@ -145,14 +142,14 @@ describe('getForecast', () => {
   it.each([
     { scenario: 'uses the forecast city sunset', reportedSunset: unixSeconds('2025-01-01T18:20Z'), expected: '18:20' },
     { scenario: 'estimates the missing sunset', reportedSunset: 0, expected: '18:30' },
-  ])('WEATHER-06 keeps the current sunrise and $scenario', async ({ reportedSunset, expected }) => {
+  ])('keeps the current sunrise and $scenario', async ({ reportedSunset, expected }) => {
     const current = currentWeather();
     current.sys = { sunrise: unixSeconds('2025-01-01T06:10Z'), sunset: unixSeconds('2024-12-31T18:10Z') };
     respondWith(current, {
       city: { timezone: 0, sunrise: unixSeconds('2025-01-01T06:20Z'), sunset: reportedSunset },
       list: [],
     });
-    vi.spyOn(sun, 'estimateSunTimes').mockReturnValue({
+    const estimate = vi.spyOn(sun, 'estimateSunTimes').mockReturnValue({
       sunrise: new Date('2025-01-01T06:30Z'),
       sunset: new Date('2025-01-01T18:30Z'),
     });
@@ -161,9 +158,12 @@ describe('getForecast', () => {
 
     expect(days[0].sunrise).toEqual(new Date('2025-01-01T06:10Z'));
     expect(days[0].sunset).toEqual(new Date(`2025-01-01T${expected}Z`));
+    if (reportedSunset === 0) {
+      expect(estimate).toHaveBeenCalledWith(Date.parse('2025-01-01T00:00Z'), city.lat, city.lon);
+    }
   });
 
-  it.each([currentPath, forecastPath])('WEATHER-07 propagates the error from %s', async (failedPath) => {
+  it.each([currentPath, forecastPath])('propagates the error from %s', async (failedPath) => {
     const error = new Error(`Request failed: ${failedPath}`);
     respondWith(
       failedPath === currentPath ? error : currentWeather(),

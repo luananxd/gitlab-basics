@@ -1,14 +1,9 @@
 import { ILLUSTRATION_NAMES, WEATHER_ICONS } from '@/constants/weather';
+import { illustrations } from '@/libs/weather-illustrations';
 
 import type { Icons } from '@/types/icons';
 import type { ResponsiveImage } from '@/types/images';
 import type { DayPeriod, WeatherCondition, WeatherType } from '@/types/weather';
-
-const illustrations = import.meta.glob<ResponsiveImage>('/src/assets/images/weather/*.png', {
-  eager: true,
-  import: 'default',
-  query: '?responsive',
-});
 
 /**
  * Selects responsive image sources by weather group and explicit day or night period.
