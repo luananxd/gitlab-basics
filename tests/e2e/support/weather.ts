@@ -37,25 +37,14 @@ export async function expectToday(page: Page, city: string) {
   await expect(page.getByRole('article', { name: /^today/i }).getByText(temperature)).toBeVisible();
 }
 
-export async function expectLiveReading(
-  page: Page,
-  country: string,
-  action: () => Promise<unknown>,
-  coordinates?: { lat: number; lon: number },
-) {
+export async function expectLiveReading(page: Page, country: string, action: () => Promise<unknown>) {
   const [response] = await Promise.all([page.waitForResponse(`${openWeather}/data/2.5/weather?*`), action()]);
   expect(response.status()).toBe(200);
   const reading = (await response.json()) as {
-    coord: { lat: number; lon: number };
     sys: { country: string };
     main: { temp: number };
   };
   expect(reading.sys.country).toBe(country);
-  if (coordinates) {
-    // OpenWeather rounds the coordinates in its current-weather response.
-    expect(reading.coord.lat).toBeCloseTo(coordinates.lat, 3);
-    expect(reading.coord.lon).toBeCloseTo(coordinates.lon, 3);
-  }
   const degrees = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(reading.main.temp - 273.15);
   await expect(
     page.getByRole('article', { name: /^today/i }).getByText(new RegExp(`^${degrees}\\s*°C$`)),

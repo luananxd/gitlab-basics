@@ -9,6 +9,8 @@ import {
   expectPeriods,
   expectTooltip,
   hour,
+  nearestToNoon,
+  periodsForDate,
   readForecast,
   timeLabel,
 } from './support/hourly.js';
@@ -56,10 +58,9 @@ test('DAY-01 · сверить сводку, карточки и график П
   const offset = forecast.city.timezone;
   const today = dateLabel(now.getTime() / 1000, offset);
   const tomorrow = dateLabel(now.getTime() / 1000 + day, offset);
-  const future = forecast.list.filter(({ dt }) => dateLabel(dt, offset) === tomorrow);
+  const future = periodsForDate(forecast, tomorrow);
   expect(future).toHaveLength(8);
-  const distanceToNoon = (dt: number) => Math.abs(((dt + offset) % day) - 12 * hour);
-  const [midday] = future.toSorted((a, b) => distanceToNoon(a.dt) - distanceToNoon(b.dt));
+  const midday = nearestToNoon(future, offset);
 
   await tomorrowButton(page).click();
   await expectSummary(page, 'tomorrow', tomorrow, midday);
@@ -68,11 +69,20 @@ test('DAY-01 · сверить сводку, карточки и график П
 
   await page.getByRole('button', { name: /^Today,/ }).click();
   await expectSummary(page, 'today', today, current);
-  await expectPeriods(
-    page,
-    forecast.list.filter(({ dt }) => dateLabel(dt, offset) === today),
-    offset,
+  const periods = periodsForDate(forecast, today);
+  await expectPeriods(page, periods, offset);
+  // The end of today's last interval can be the first point of tomorrow.
+  const first = forecast.list.findIndex(
+    (period, index) => periods.includes(period) && forecast.list[index + 1]?.dt === period.dt + 3 * hour,
   );
+  if (first >= 0) {
+    await expectTooltip(page, forecast.list[first], forecast.list[first + 1], offset);
+  } else {
+    await expect(page.getByRole('region', { name: /hourly forecast.*interactive chart/i })).toHaveCount(0);
+    await expect(
+      page.getByText(periods.length ? english.weather.noChartIntervals : english.weather.noHourlyForecast),
+    ).toBeVisible();
+  }
 });
 
 test('DAY-02 · показать дату, восход и границу суток Токио в браузере с часовым поясом UTC', async ({ page }) => {
@@ -83,30 +93,34 @@ test('DAY-02 · показать дату, восход и границу сут
   await page.clock.setFixedTime(new Date((midnight + 8.5 * hour) * 1000));
   await page.goto('/');
   await expectToday(page, 'Paris, FR');
+  const sunrise = midnight + 6 * hour + 17 * 60;
+  await page.route(
+    `${openWeather}/data/2.5/weather?*`,
+    (route) =>
+      route.fulfill({
+        json: {
+          weather: [{ id: 800, main: 'Clear', icon: '01d' }],
+          main: { temp: 285, feels_like: 284, humidity: 60, pressure: 1012 },
+          wind: { speed: 2 },
+          sys: { sunrise },
+        },
+      }),
+    { times: 1 },
+  );
   const { current, forecast } = await readWeather(page, () => chooseCity(page, 'Tokyo,JP', 'Tokyo, JP'));
   const today = dateLabel(midnight, tokyoOffset);
   const summary = await expectSummary(page, 'today', today, current);
-  const sunrise = [current.sys?.sunrise, forecast.city.sunrise].find(
-    (dt): dt is number => dt !== undefined && dateLabel(dt, tokyoOffset) === today,
-  );
-  if (sunrise === undefined) {
-    throw new Error('OpenWeather did not report a sunrise for the current Tokyo date');
-  }
   await expect(
     summary
       .locator('dl > div')
       .filter({ has: page.getByText('Sunrise', { exact: true }) })
       .getByRole('definition'),
   ).toHaveText(timeLabel(sunrise, tokyoOffset));
-  await expectPeriods(
-    page,
-    forecast.list.filter(({ dt }) => dateLabel(dt, tokyoOffset) === today),
-    tokyoOffset,
-  );
+  await expectPeriods(page, periodsForDate(forecast, today), tokyoOffset);
 
   await tomorrowButton(page).click();
   const tomorrow = dateLabel(midnight + day, tokyoOffset);
-  const periods = forecast.list.filter(({ dt }) => dateLabel(dt, tokyoOffset) === tomorrow);
+  const periods = periodsForDate(forecast, tomorrow);
   expect(periods[0].dt).toBe(midnight + day);
   await expect(page.getByRole('article', { name: new RegExp(`^tomorrow.*${tomorrow}`, 'i') })).toBeVisible();
   await expectPeriods(page, periods, tokyoOffset);

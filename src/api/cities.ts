@@ -18,8 +18,7 @@ export async function searchCities(query: string): Promise<City[]> {
   return requestOpenWeatherAPI<City[]>('/geo/1.0/direct', { q, limit: '5' });
 }
 
-async function findCityByLocation() {
-  const { latitude, longitude } = await getCurrentCoordinates();
+async function findCityByLocation({ latitude, longitude }: GeolocationCoordinates) {
   const cities = await requestOpenWeatherAPI<City[]>('/geo/1.0/reverse', {
     lat: String(latitude),
     lon: String(longitude),
@@ -30,12 +29,15 @@ async function findCityByLocation() {
 
 export async function getCurrentCity(): Promise<City> {
   let timer: number | undefined;
-  const timeout = new Promise<City>((resolve) => {
-    timer = window.setTimeout(resolve, 10_000, DEFAULT_CITY);
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = window.setTimeout(resolve, 10_000);
   });
 
   try {
-    return (await Promise.race([findCityByLocation(), timeout])) ?? DEFAULT_CITY;
+    const coordinates = await Promise.race([getCurrentCoordinates(), timeout]);
+    if (!coordinates) return DEFAULT_CITY;
+
+    return (await Promise.race([findCityByLocation(coordinates), timeout])) ?? DEFAULT_CITY;
   } catch {
     return DEFAULT_CITY;
   } finally {

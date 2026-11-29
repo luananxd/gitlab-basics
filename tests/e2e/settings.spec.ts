@@ -1,6 +1,16 @@
 import { expect, test } from '@playwright/test';
 
-import { dateLabel, day, expectTooltip, forecastURL, hour, readForecast, timeLabel } from './support/hourly.js';
+import {
+  dateLabel,
+  day,
+  expectTooltip,
+  forecastURL,
+  hour,
+  nearestToNoon,
+  periodsForDate,
+  readForecast,
+  timeLabel,
+} from './support/hourly.js';
 import { chooseCity, expectToday, holdRequest, openWeather, tomorrowButton } from './support/weather.js';
 
 import type { ForecastResponse } from './support/hourly.js';
@@ -22,25 +32,17 @@ function degrees(kelvin: number, imperial: boolean) {
   return imperial ? unit(celsius * 1.8 + 32, 'fahrenheit') : unit(celsius, 'celsius');
 }
 
-function forecastDay(forecast: ForecastResponse, now: Date, daysAhead: number) {
-  const offset = forecast.city.timezone;
-  const date = dateLabel(now.getTime() / 1000 + daysAhead * day, offset);
-  const periods = forecast.list.filter(({ dt }) => dateLabel(dt, offset) === date);
-  expect(periods).toHaveLength(8);
-  return periods;
-}
-
 test('UNIT-01 · пересчитать сводку, ленты и график выбранного дня и вернуть International', async ({ page }) => {
   const now = new Date();
   await page.clock.setFixedTime(now);
   const [forecast] = await Promise.all([readForecast(page), page.goto('/')]);
   await expectToday(page, 'Paris, FR');
   await tomorrowButton(page).click();
-  const periods = forecastDay(forecast, now, 1);
   const offset = forecast.city.timezone;
-  const noonDistance = (dt: number) => Math.abs(((dt + offset) % day) - 12 * hour);
-  const [midday] = periods.toSorted((a, b) => noonDistance(a.dt) - noonDistance(b.dt));
-  const date = dateLabel(midday.dt, offset);
+  const date = dateLabel(now.getTime() / 1000 + day, offset);
+  const periods = periodsForDate(forecast, date);
+  expect(periods).toHaveLength(8);
+  const midday = nearestToNoon(periods, offset);
   // Prefer a wet interval when the live forecast contains precipitation.
   const wetEnd = periods.findIndex((point, i) => i > 0 && (point.rain?.['3h'] || point.snow?.['3h']));
   const start = Math.max(0, wetEnd - 1);
@@ -110,7 +112,8 @@ async function expectChartDirection(
 ) {
   const rtl = locale === 'ar';
   const offset = forecast.city.timezone;
-  const periods = forecastDay(forecast, now, daysAhead);
+  const periods = periodsForDate(forecast, dateLabel(now.getTime() / 1000 + daysAhead * day, offset));
+  expect(periods).toHaveLength(8);
   const date = dateLabel(periods[0].dt, offset, locale);
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
   await expect(page.locator('html')).toHaveAttribute('dir', rtl ? 'rtl' : 'ltr');

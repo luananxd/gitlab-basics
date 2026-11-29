@@ -7,6 +7,8 @@ import BaseAutocomplete from '@components/shared/BaseAutocomplete.vue';
 
 import { i18n } from '@/hooks/useLanguage';
 
+import { deferred } from './support/deferred';
+
 import type { City } from '@/types/cities';
 import type { PropType } from 'vue';
 
@@ -30,16 +32,6 @@ const AutocompleteStub = defineComponent({
   emits: ['update:modelValue', 'select', 'blur'],
   template: `<input :value="modelValue" @input="$emit('update:modelValue', $event.target.value)" @blur="$emit('blur')" />`,
 });
-
-function pendingSearch() {
-  let resolve!: (cities: City[]) => void;
-  let reject!: (error: Error) => void;
-  const promise = new Promise<City[]>((onResolve, onReject) => {
-    resolve = onResolve;
-    reject = onReject;
-  });
-  return { promise, resolve, reject };
-}
 
 function mountAutocomplete(fetchOptions: FetchOptions, modelValue?: City) {
   const wrapper = mount(BaseAutocomplete<City>, {
@@ -72,8 +64,8 @@ describe('BaseAutocomplete', () => {
   it.each(['succeeds', 'fails'])(
     'keeps only the latest suggestions when an earlier search %s late',
     async (outcome) => {
-      const earlier = pendingSearch();
-      const latest = pendingSearch();
+      const earlier = deferred<City[]>();
+      const latest = deferred<City[]>();
       const fetchOptions = vi
         .fn<FetchOptions>()
         .mockReturnValueOnce(earlier.promise)
@@ -159,7 +151,7 @@ describe('BaseAutocomplete', () => {
   });
 
   it('restores the selected city on blur and ignores a later search error', async () => {
-    const pending = pendingSearch();
+    const pending = deferred<City[]>();
     const fetchOptions = vi.fn<FetchOptions>().mockReturnValue(pending.promise);
     const { wrapper, input, search } = mountAutocomplete(fetchOptions, paris);
     expect(input.element.value).toBe('Paris');

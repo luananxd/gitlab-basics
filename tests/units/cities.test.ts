@@ -75,23 +75,35 @@ describe('getCurrentCity', () => {
     expect(request).toHaveBeenCalledOnce();
   });
 
-  it('returns London at ten seconds and keeps it when coordinates arrive later', async () => {
+  it('uses the same ten-second deadline while waiting for reverse geocoding', async () => {
+    locate.mockImplementation(() => new Promise((resolve) => window.setTimeout(resolve, 9_999, coordinates)));
+    request.mockImplementation(() => new Promise(() => {}));
+    const onCity = vi.fn((city: City) => city);
+    const result = getCurrentCity().then(onCity);
+
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(request).toHaveBeenCalledOnce();
+    expect(onCity).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(result).resolves.toEqual(london);
+  });
+
+  it('returns London at ten seconds without reverse geocoding late coordinates', async () => {
     locate.mockImplementation(
       () =>
         new Promise((resolve) => {
           window.setTimeout(resolve, 10_001, coordinates);
         }),
     );
-    request.mockResolvedValue([paris]);
     const onCity = vi.fn((city: City) => city);
     const result = getCurrentCity().then(onCity);
 
     await vi.advanceTimersByTimeAsync(9_999);
     expect(onCity).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
-    expect(onCity).toHaveBeenCalledExactlyOnceWith(london);
+    await expect(result).resolves.toEqual(london);
 
     await vi.advanceTimersByTimeAsync(1);
-    await expect(result).resolves.toEqual(london);
+    expect(request).not.toHaveBeenCalled();
   });
 });

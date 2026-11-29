@@ -2,7 +2,16 @@ import { expect, test } from '@playwright/test';
 
 import english from '../../public/locale/en.json' with { type: 'json' };
 
-import { celsius, dateLabel, day, expectPeriods, expectTooltip, forecastURL, readForecast } from './support/hourly.js';
+import {
+  celsius,
+  dateLabel,
+  day,
+  expectPeriods,
+  expectTooltip,
+  forecastURL,
+  periodsForDate,
+  readForecast,
+} from './support/hourly.js';
 import {
   expectLiveReading,
   expectToday,
@@ -23,7 +32,7 @@ test('HOUR-01 · сверить карточки и подсказки кажд�
 
   const offset = forecast.city.timezone;
   const tomorrow = dateLabel(now.getTime() / 1000 + day, offset);
-  const periods = forecast.list.filter(({ dt }) => dateLabel(dt, offset) === tomorrow);
+  const periods = periodsForDate(forecast, tomorrow);
   expect(periods).toHaveLength(8);
   await expectPeriods(page, periods, offset);
   // The final interval of the selected day ends at a point on the following date.
@@ -51,11 +60,7 @@ test('HOUR-02 · перейти со сводки без сегодняшних 
   await expect(page.getByText(english.weather.noHourlyForecast)).toBeHidden();
   await expect(page.getByRole('article', { name: /^tomorrow/i })).toBeVisible();
   const tomorrow = dateLabel(first.dt, offset);
-  await expectPeriods(
-    page,
-    forecast.list.filter(({ dt }) => dateLabel(dt, offset) === tomorrow),
-    offset,
-  );
+  await expectPeriods(page, periodsForDate(forecast, tomorrow), offset);
   await expectTooltip(page, first, next, offset);
 });
 

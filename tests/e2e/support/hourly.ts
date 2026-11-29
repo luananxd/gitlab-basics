@@ -42,6 +42,15 @@ export function dateLabel(seconds: number, offset: number, locale = 'en-US') {
   });
 }
 
+export function periodsForDate(forecast: ForecastResponse, date: string) {
+  return forecast.list.filter(({ dt }) => dateLabel(dt, forecast.city.timezone) === date);
+}
+
+export function nearestToNoon(periods: Period[], offset: number) {
+  const distance = (dt: number) => Math.abs(((dt + offset) % day) - 12 * hour);
+  return periods.reduce((nearest, period) => (distance(period.dt) < distance(nearest.dt) ? period : nearest));
+}
+
 export function timeLabel(seconds: number, offset: number, locale = 'en-US') {
   const date = new Date((seconds + offset) * 1000);
   return date

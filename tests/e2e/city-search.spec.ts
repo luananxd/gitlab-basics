@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { forecastURL } from './support/hourly.js';
 import { expectLiveReading, expectToday, holdRequest, openWeather, tomorrowButton } from './support/weather.js';
 
 function searchFor(query: string) {
@@ -18,17 +19,23 @@ test('CITY-01 · выбрать второй Springfield, US и увидеть �
   await tomorrowButton(page).click();
   await expect(page.getByRole('article', { name: /^tomorrow/i })).toBeVisible();
 
-  const [response] = await Promise.all([
-    page.waitForResponse((response) => searchFor('Springfield')(new URL(response.url()))),
-    page.getByRole('textbox', { name: 'Location' }).fill('Springfield'),
-  ]);
-  const suggestions = (await response.json()) as { name: string; country: string; lat: number; lon: number }[];
-  const [first, second] = suggestions.filter((city) => city.name === 'Springfield' && city.country === 'US');
+  const first = { name: 'Springfield', country: 'US', lat: 39.798976, lon: -89.644368 };
+  const second = { name: 'Springfield', country: 'US', lat: 42.101483, lon: -72.589811 };
+  await page.route(searchFor('Springfield'), (route) => route.fulfill({ json: [first, second] }));
+  await page.getByRole('textbox', { name: 'Location' }).fill('Springfield');
   const options = page.getByRole('option', { name: 'Springfield, US', exact: true });
-  await expect(options.nth(1)).toBeVisible();
-  expect([second.lat, second.lon]).not.toEqual([first.lat, first.lon]);
+  await expect(options).toHaveCount(2);
 
-  await expectLiveReading(page, 'US', () => options.nth(1).click(), second);
+  const [current, forecast] = await Promise.all([
+    page.waitForRequest(`${openWeather}/data/2.5/weather?*`),
+    page.waitForRequest(forecastURL),
+    expectLiveReading(page, 'US', () => options.nth(1).click()),
+  ]);
+  for (const request of [current, forecast]) {
+    const params = new URL(request.url()).searchParams;
+    expect(params.get('lat')).toBe(String(second.lat));
+    expect(params.get('lon')).toBe(String(second.lon));
+  }
   await expectToday(page, 'Springfield, US');
 });
 

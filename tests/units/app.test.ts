@@ -12,6 +12,8 @@ import { getForecast } from '@/api/weather';
 import App from '@/App.vue';
 import { i18n } from '@/hooks/useLanguage';
 
+import { deferred } from './support/deferred';
+
 import type { City } from '@/types/cities';
 import type { WeatherForecastPeriod, WeatherReadings } from '@/types/weather';
 import type { ComponentPublicInstance } from 'vue';
@@ -31,16 +33,6 @@ type Forecast = Awaited<ReturnType<typeof getForecast>>;
 
 const london: City = { name: 'London', country: 'GB', lat: 51.51, lon: -0.13 };
 const paris: City = { name: 'Paris', country: 'FR', lat: 48.86, lon: 2.35 };
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: Error) => void;
-  const promise = new Promise<T>((onResolve, onReject) => {
-    resolve = onResolve;
-    reject = onReject;
-  });
-  return { promise, resolve, reject };
-}
 
 function readings(temperature: number): WeatherReadings {
   return {
