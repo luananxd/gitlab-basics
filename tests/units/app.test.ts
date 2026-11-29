@@ -72,11 +72,14 @@ function forecastPeriod(date: string, temperature: number): WeatherForecastPerio
   return { date: new Date(date), precipitationProbability: 35, readings: readings(temperature) };
 }
 
-function mountApp() {
+function mountApp({ renderSummary = false } = {}) {
   return shallowMount(App, {
     global: {
       plugins: [i18n],
       stubs: {
+        PrimaryWeatherCard: !renderSummary,
+        BaseImage: { template: '<img alt="" />' },
+        IconText: { template: '<span><slot /></span>' },
         MainLayout: { template: '<main><slot /></main>' },
         BaseCard: { template: '<section><slot name="action" /><slot /></section>' },
       },
@@ -205,6 +208,21 @@ describe('App', () => {
         weatherData: { precipitationProbability: '35%' },
       },
     ]);
+  });
+
+  it('DAY-03 · shows a dash for omitted visibility alongside zero humidity and the reported pressure', async () => {
+    const today = forecastDay('2025-01-01T00:00Z', 275);
+    today.summary.humidity = 0;
+    today.summary.pressure = 1013;
+    vi.mocked(getForecast).mockResolvedValue({ utcOffset: 0, days: [today] });
+
+    const app = mountApp({ renderSummary: true });
+    await flushPromises();
+
+    const stats = Object.fromEntries(
+      app.findAll('article dl > div').map((row) => [row.get('dt').text(), row.get('dd').text()]),
+    );
+    expect(stats).toMatchObject({ Visibility: '—', Humidity: '0%', Pressure: '1,013 hPa' });
   });
 
   it('shows the daily summary and an empty hourly forecast when the day has no periods', async () => {

@@ -4,5 +4,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [vue()],
   resolve: { tsconfigPaths: true },
-  test: { include: ['tests/units/**/*.test.ts'] },
+  test: {
+    include: ['tests/units/**/*.test.ts'],
+    reporters: ['default', ['junit', { outputFile: 'test-reports/unit.xml' }]],
+  },
 });

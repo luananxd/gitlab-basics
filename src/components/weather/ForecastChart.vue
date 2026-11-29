@@ -62,7 +62,11 @@ const options = computed<Options>(() => {
     credits: { enabled: false },
     legend: { enabled: false },
     lang: { locale: locale.value, accessibility: { defaultChartTitle: t('weather.hourlyForecast') } },
-    accessibility: { point: { descriptionFormat: '{series.name}, {category}, {custom.label}' } },
+    accessibility: {
+      // Native focus follows the current SVG point when changing days replaces the series data.
+      keyboardNavigation: { focusBorder: { enabled: false, hideBrowserFocusOutline: false } },
+      point: { descriptionFormat: '{series.name}, {category}, {custom.label}' },
+    },
     xAxis: { visible: false, categories: data.map(({ label }) => label), reversed: locale.value === 'ar' },
     yAxis: [
       {
@@ -172,6 +176,12 @@ const options = computed<Options>(() => {
 .forecast-chart {
   min-inline-size: 0;
   inline-size: 100%;
+}
+
+.forecast-chart :deep(.highcharts-point:focus-visible) {
+  /* Highcharts sets an inline outline on each focusable point. */
+  outline: 2px solid var(--color-primary-dark-100) !important;
+  outline-offset: 2px;
 }
 
 .forecast-chart :deep(.highcharts-tooltip foreignObject) {
