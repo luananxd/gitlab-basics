@@ -5,11 +5,18 @@
   "files.eol": "\n",
   "eslint.validate": ["javascript", "typescript", "vue"],
   "prettier.requireConfig": true,
+  "prettier.configPath": "",
   "[javascript][typescript][vue]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
       "source.fixAll.eslint": "always"
     }
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.wordWrap": "wordWrapColumn",
+    "editor.wordWrapColumn": 120
   }
 }
