@@ -28,5 +28,5 @@ official docs and AI (yeah, of course) to figure out. Now I want to share my kno
 useful for other newbies like me couple of months ago.
 
 We’ll start from manual deployment to automation via CI/CD. It shows which problems we faced at the past and why now
-people use Gitlab Pipelines, Docker, Traefik and etc. to solve them. I promise it will be interesting — let’s get
-started :)
+people use Gitlab Pipelines, Docker, Traefik and etc. to solve them. We'll create pipeline for two environments: test
+and production. I promise it will be interesting — let’s get started :)
