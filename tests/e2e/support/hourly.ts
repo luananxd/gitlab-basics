@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import english from '../../../public/locale/en.json' with { type: 'json' };
+import english from '../../../src/locale/en.json' with { type: 'json' };
 
 import { openWeather, temperature } from './weather.js';
 

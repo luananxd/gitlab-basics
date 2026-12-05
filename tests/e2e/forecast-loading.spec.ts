@@ -38,10 +38,10 @@ async function expectTomorrowForecast(page: Page, forecast: ForecastResponse, no
 }
 
 for (const [description, interrupted, available] of [
-  ['текущей погоды', currentWeather, forecastURL],
-  ['пятидневного прогноза', forecastURL, currentWeather],
+  ['current weather', currentWeather, forecastURL],
+  ['five-day forecast', forecastURL, currentWeather],
 ]) {
-  test(`LOAD-01 · восстановить прогноз Парижа кнопкой Retry после обрыва запроса ${description}`, async ({ page }) => {
+  test(`LOAD-01 · retry the Paris forecast after the ${description} request disconnects`, async ({ page }) => {
     const now = new Date();
     await page.clock.setFixedTime(now);
     await page.route(interrupted, (route) => route.abort('connectionreset'), { times: 1 });
@@ -63,10 +63,10 @@ for (const [description, interrupted, available] of [
 }
 
 for (const [description, outcome] of [
-  ['Лондон ответил позже', 'success'],
-  ['соединение с Лондоном оборвалось позже', 'disconnect'],
+  ['London responds late', 'success'],
+  ['the London request disconnects late', 'disconnect'],
 ] as const) {
-  test(`LOAD-02 · сохранить прогноз Парижа, если ${description}`, async ({ page }) => {
+  test(`LOAD-02 · keep the Paris forecast when ${description}`, async ({ page }) => {
     const now = new Date();
     await page.clock.setFixedTime(now);
     await page.goto('/');

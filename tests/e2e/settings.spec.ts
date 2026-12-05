@@ -32,7 +32,9 @@ function degrees(kelvin: number, imperial: boolean) {
   return imperial ? unit(celsius * 1.8 + 32, 'fahrenheit') : unit(celsius, 'celsius');
 }
 
-test('UNIT-01 · пересчитать сводку, ленты и график выбранного дня и вернуть International', async ({ page }) => {
+test('UNIT-01 · update units in the summary, lists, and chart for the selected day, then restore International', async ({
+  page,
+}) => {
   const now = new Date();
   await page.clock.setFixedTime(now);
   const [forecast] = await Promise.all([readForecast(page), page.goto('/')]);
@@ -84,7 +86,7 @@ for (const scenario of [
   { languages: ['de-DE', 'fr-FR'], lang: 'fr', selected: 'Français', heading: 'Prévisions horaires' },
   { languages: ['de-DE'], lang: 'en', selected: 'English', heading: 'Hourly Forecast' },
 ]) {
-  test(`LANG-01 · выбрать ${scenario.selected} при первом открытии с ${scenario.languages.join(', ')}`, async ({
+  test(`LANG-01 · use ${scenario.lang} on first load with browser preferences ${scenario.languages.join(', ')}`, async ({
     page,
   }) => {
     await page.addInitScript(
@@ -140,7 +142,9 @@ async function expectChartDirection(
   expect(rtl ? early - late : late - early).toBeGreaterThan(0);
 }
 
-test('LANG-02 · развернуть график на арабском, выбрать другой день и вернуться на английский', async ({ page }) => {
+test('LANG-02 · show a right-to-left chart in Arabic, select another day, and switch back to English', async ({
+  page,
+}) => {
   const now = new Date();
   await page.clock.setFixedTime(now);
   const [forecast] = await Promise.all([readForecast(page), page.goto('/')]);
@@ -169,7 +173,7 @@ async function expectFrenchReading(page: Page, action: () => Promise<unknown>) {
   await expect(page.getByRole('textbox', { name: 'Lieu' })).toHaveValue('Paris, FR');
 }
 
-test('Настройки · восстановить прогноз в выбранных языке и единицах кнопкой Réessayer', async ({ page }) => {
+test('Settings · retry in French and keep the selected units', async ({ page }) => {
   await page.route(forecastURL, (route) => route.abort('connectionreset'), { times: 1 });
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
@@ -180,7 +184,7 @@ test('Настройки · восстановить прогноз в выбр�
   await expect(retry).toBeHidden();
 });
 
-test('Настройки · сохранить язык, единицы и день после позднего ответа предыдущего города', async ({ page }) => {
+test('Settings · keep the language, units, and day after a late response for the previous city', async ({ page }) => {
   await page.goto('/');
   await expectToday(page, 'Paris, FR');
   const releaseLondon = await holdRequest(page, forecastURL);

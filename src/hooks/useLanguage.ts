@@ -1,13 +1,12 @@
 import { createI18n } from 'vue-i18n';
 
 import { SUPPORTED_LANGUAGES } from '@/constants/language';
-
-import arJSON from '../../public/locale/ar.json';
-import enJSON from '../../public/locale/en.json';
-import esJSON from '../../public/locale/es.json';
-import frJSON from '../../public/locale/fr.json';
-import koJSON from '../../public/locale/ko.json';
-import zhJSON from '../../public/locale/zh.json';
+import arJSON from '@/locale/ar.json';
+import enJSON from '@/locale/en.json';
+import esJSON from '@/locale/es.json';
+import frJSON from '@/locale/fr.json';
+import koJSON from '@/locale/ko.json';
+import zhJSON from '@/locale/zh.json';
 
 import type { Language } from '@/types/language';
 

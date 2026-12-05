@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import english from '../../public/locale/en.json' with { type: 'json' };
+import english from '../../src/locale/en.json' with { type: 'json' };
 
 import {
   celsius,
@@ -23,7 +23,7 @@ import {
 
 test.use({ geolocation: { latitude: 48.8566, longitude: 2.3522 }, permissions: ['geolocation'] });
 
-test('HOUR-01 · сверить карточки и подсказки каждого трёхчасового интервала с прогнозом Парижа', async ({ page }) => {
+test('HOUR-01 · match Paris forecast data in every three-hour card and tooltip', async ({ page }) => {
   const now = new Date();
   await page.clock.setFixedTime(now);
   const [forecast] = await Promise.all([readForecast(page), page.goto('/')]);
@@ -42,7 +42,7 @@ test('HOUR-01 · сверить карточки и подсказки кажд�
   }
 });
 
-test('HOUR-02 · перейти со сводки без сегодняшних периодов к завтрашним карточкам и графику', async ({ page }) => {
+test('HOUR-02 · open tomorrow’s cards and chart when today has no forecast periods', async ({ page }) => {
   const sendCurrent = await holdRequest(page, `${openWeather}/data/2.5/weather?*`);
   const [forecast] = await Promise.all([readForecast(page), page.goto('/')]);
   expect(forecast.list.length).toBeGreaterThan(0);
@@ -64,7 +64,7 @@ test('HOUR-02 · перейти со сводки без сегодняшних 
   await expectTooltip(page, first, next, offset);
 });
 
-test('HOUR-03 · показать сводку и единственную карточку без полного интервала графика', async ({ page }) => {
+test('HOUR-03 · show the summary and one card when there is no complete chart interval', async ({ page }) => {
   await page.route(
     forecastURL,
     (route) => {
