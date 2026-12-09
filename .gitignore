@@ -19,6 +19,7 @@ test-results/
 .env
 .env.*
 !.env.example
+*.tar
 
 # Editor directories and files
 .vscode/*
