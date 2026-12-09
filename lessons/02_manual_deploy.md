@@ -6,8 +6,6 @@ In this course we're working with simple weather forecast SPA. It's written in V
 information. I don't want to make it too complex, so we have only one page, several cards and 24-hours weather chart. It
 has types, linter, and dead code checks, unit and e2e tests to ensure the code quality.
 
-![The project main page](../assets/02_manual_deploy/app_preview.png)
-
 We start from renting VPS (Virtual Private Server). I'm not going to recommend any platforms or services, you can choose
 anyone you like. Only things you need are IP-address and root user credentials. You also would like to have beautiful
 name in the address bar, so you can buy a domain name. I'll use `wotabo.fun` further.
@@ -69,14 +67,14 @@ more on the [Nginx websit](https://nginx.org).
 Let's refresh the package lists and install Nginx. Run the following command on the server:
 
 ```sh
-# Ubuntu
+# Ubuntu, Debian
 sudo apt update
 sudo apt install nginx
 
 # Fedora
 sudo dnf install nginx
 
-# Arch
+# Arch Linux
 sudo pacman -Syu nginx
 sudo systemctl enable --now nginx
 ```
@@ -152,5 +150,12 @@ ssh "<YOUR_ALIAS>" "mkdir -p /usr/share/nginx/prod"
 scp -r dist/* "<YOUR_ALIAS>:/usr/share/nginx/prod/"
 ```
 
-The files may take some time to upload. Once the copy finishes, open the production environment and make sure the app
-loads there too. Congratulations, you've finished your first deployment!
+The files may take some time to upload. Once the copy finishes, open the production environment
+(`<YOUR_SERVER_API>:8081`) and make sure the app loads there too.
+
+## Conclusion
+
+Congratulations - you've finished your first deployment! You can now create an SSH key, add it to your SSH-agent, and
+connect to the server using an alias. You've installed Nginx and set up two environments: testing and production. But
+it's not perfect, isn't it? We did a lot of manual work. In the next lesson we'll solve this and some other problems in
+current our approach.
