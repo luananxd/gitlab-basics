@@ -331,6 +331,7 @@ e2e tests:
   stage: tests
   needs:
     - job: install
+  image: mcr.microsoft.com/playwright:v1.65.1-noble
   script:
     - npm run test:e2e
 ```
