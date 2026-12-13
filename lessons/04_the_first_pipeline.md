@@ -342,5 +342,7 @@ In this lesson, we set up the foundation of our GitLab CI/CD pipeline: workflow 
 code quality checks, and optimized dependency installation using cache and artifacts. The pipeline now validates every
 push to `feature/` and `release/` branches automatically.
 
+![Our GitLab pipeline](../assets//04_the_first_pipeline/working_pipeline.png)
+
 In the next lesson, we'll build a Docker image from the validated code and deploy it to the server, completing the
 delivery workflow.
