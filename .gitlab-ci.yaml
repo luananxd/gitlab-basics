@@ -1,0 +1,88 @@
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    # Disable merge request pipelines
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: never
+
+    # Allow pipelines for feature/ branches
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH =~ /^feature\/.+$/'
+
+    # Allow pipelines for release/ branches
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH =~ /^release\/.+$/'
+
+    # Skip other branch types
+    - when: never
+
+variables:
+  NPM_CONFIG_CACHE: '$CI_PROJECT_DIR/.npm'
+
+stages:
+  - .pre
+  - code quality
+  - tests
+
+.npm-cache:
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm
+    policy: pull
+
+install:
+  stage: .pre
+  extends: .npm-cache
+  cache:
+    policy: pull-push
+  artifacts:
+    when: on_success
+    expire_in: 1 hour
+    paths:
+      - node_modules
+  script:
+    - npm ci --prefer-offline
+
+linting:
+  stage: code quality
+  needs:
+    - job: install
+  script:
+    - npm run lint:check
+
+format:
+  stage: code quality
+  needs:
+    - job: install
+  script:
+    - npm run format:check
+
+types:
+  stage: code quality
+  needs:
+    - job: install
+  script:
+    - npm run types
+
+dead code:
+  stage: code quality
+  needs:
+    - job: install
+  script:
+    - npm run dead-code:check
+
+unit tests:
+  stage: tests
+  needs:
+    - job: install
+  script:
+    - npm run test:unit
+
+e2e tests:
+  stage: tests
+  needs:
+    - job: install
+  script:
+    - npm run test:e2e

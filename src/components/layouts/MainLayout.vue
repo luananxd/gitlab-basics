@@ -18,7 +18,7 @@ const CONTACT_LINKS = [
     href: 'https://github.com/luananxd',
   },
   {
-    title: 'Gitlab',
+    title: 'GitLab',
     href: 'https://gitlab.com/luananxd',
   },
   {

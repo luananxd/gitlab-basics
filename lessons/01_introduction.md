@@ -10,7 +10,7 @@ doesn’t focus on them.
 
 ## About the course
 
-Hi guys! In this course I want to guide you through Gitlab CI/CD pipelines. I’m not heavily experienced release or
+Hi guys! In this course I want to guide you through GitLab CI/CD pipelines. I’m not heavily experienced release or
 DevOps engineer, just a guy who had to dive into this topic. The small backstory.
 
 It was my second month in new company and my first release. First steps went well, no problems. But then QA engineers
@@ -20,7 +20,7 @@ should do. People from other departments started to complain their requests can�
 an incident about this problem.
 
 Fortunately, we solved this problem. Release engineers removed one job because it was outdated, but they forgot to
-unlink it in frontend repository. This story motivated me to learn more about Gitlab and CI/CD, so that’s why we’re here
+unlink it in frontend repository. This story motivated me to learn more about GitLab and CI/CD, so that’s why we’re here
 :)
 
 I’ve watched several videos about CI/CD, but I couldn’t find something covering my problems and questions, so I used
@@ -28,5 +28,5 @@ official docs and AI (yeah, of course) to figure out. Now I want to share my kno
 useful for other newbies like me couple of months ago.
 
 We’ll start from manual deployment to automation via CI/CD. It shows which problems we faced at the past and why now
-people use Gitlab Pipelines, Docker, Traefik and etc. to solve them. We'll create pipeline for two environments: test
+people use GitLab Pipelines, Docker, Traefik and etc. to solve them. We'll create pipeline for two environments: test
 and production. I promise it will be interesting — let’s get started :)
