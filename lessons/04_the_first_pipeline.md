@@ -259,6 +259,9 @@ workflow:
     # Skip other branch types
     - when: never
 
+default:
+  image: 'node:24-alpine'
+
 variables:
   NPM_CONFIG_CACHE: '$CI_PROJECT_DIR/.npm'
 
