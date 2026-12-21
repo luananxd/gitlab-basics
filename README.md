@@ -1,5 +1,7 @@
 # GitLab CI/CD Basics
 
+[Lesson 1 — Introduction](lessons/01_introduction.md)
+
 ![Application main page](./assets/app_preview.png)
 
 **Weathever** is the minimalistic forecast application in Material Design stylistic. It shows 5-days forecast for

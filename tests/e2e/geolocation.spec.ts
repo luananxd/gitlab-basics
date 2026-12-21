@@ -15,7 +15,7 @@ const forecast = `${openWeather}/data/2.5/forecast?*`;
 
 test.use({ geolocation: { latitude: 48.8566, longitude: 2.3522 }, permissions: ['geolocation'] });
 
-test('GEO-01 · увидеть текущую погоду Парижа и трёхчасовой прогноз', async ({ page }) => {
+test('GEO-01 · show current weather and a three-hourly forecast for Paris', async ({ page }) => {
   const sendForecast = await holdRequest(page, forecast);
   await expectLiveReading(page, 'FR', async () => {
     await page.goto('/');
@@ -32,10 +32,10 @@ test('GEO-01 · увидеть текущую погоду Парижа и тр�
   await expect(period.getByText(temperature)).toBeVisible();
 });
 
-test.describe('Геолокация запрещена', () => {
+test.describe('Geolocation denied', () => {
   test.use({ permissions: [] });
 
-  test('GEO-02 · увидеть Лондон и выбрать Париж вручную', async ({ page }) => {
+  test('GEO-02 · show London and allow manual selection of Paris', async ({ page }) => {
     await expectLiveReading(page, 'GB', () => page.goto('/'));
     await expectToday(page, 'London, GB');
     await expectLiveReading(page, 'FR', () => chooseCity(page, 'Paris,FR', 'Paris, FR'));
@@ -43,7 +43,7 @@ test.describe('Геолокация запрещена', () => {
   });
 });
 
-test('GEO-03 · увидеть Лондон, когда по координатам в Тихом океане нет города', async ({ context, page }) => {
+test('GEO-03 · fall back to London when Pacific Ocean coordinates match no city', async ({ context, page }) => {
   await context.setGeolocation({ latitude: 0, longitude: -140 });
   const [response] = await Promise.all([page.waitForResponse(reverseGeocoding), page.goto('/')]);
   expect(response.status()).toBe(200);
@@ -51,13 +51,13 @@ test('GEO-03 · увидеть Лондон, когда по координат�
   await expectToday(page, 'London, GB');
 });
 
-test('GEO-03 · увидеть Лондон, когда устройство не может определить координаты', async ({ context, page }) => {
+test('GEO-03 · fall back to London when the device cannot determine its location', async ({ context, page }) => {
   await context.setGeolocation(null);
   await page.goto('/');
   await expectToday(page, 'London, GB');
 });
 
-test('GEO-03 · через десять секунд увидеть Лондон и сохранить его после позднего ответа', async ({ page }) => {
+test('GEO-03 · fall back to London after ten seconds and keep it after a late response', async ({ page }) => {
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   const sendLookup = await holdRequest(page, reverseGeocoding);
@@ -70,7 +70,7 @@ test('GEO-03 · через десять секунд увидеть Лондон
   await expectToday(page, 'London, GB');
 });
 
-test('GEO-04 · сохранить выбранный город и день после завершения геолокации', async ({ page }) => {
+test('GEO-04 · keep the selected city and day after geolocation completes', async ({ page }) => {
   const sendLookup = await holdRequest(page, reverseGeocoding);
   await page.goto('/');
   await chooseCity(page, 'London,GB', 'London, GB');
@@ -85,7 +85,7 @@ test('GEO-04 · сохранить выбранный город и день п�
   await expect(overview.getByText(temperature)).toHaveText(reading);
 });
 
-test('GEO-04 · завершить начатый поиск после ответа геолокации', async ({ page }) => {
+test('GEO-04 · complete a search already in progress after geolocation returns', async ({ page }) => {
   const sendLookup = await holdRequest(page, reverseGeocoding);
   await page.goto('/');
   const location = page.getByRole('textbox', { name: 'Location' });

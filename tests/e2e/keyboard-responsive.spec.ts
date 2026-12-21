@@ -41,7 +41,7 @@ async function swipeLeft(page: Page, strip: Locator) {
   }
 }
 
-test('KEY-01 · клавиатурой повторить загрузку, выбрать Париж и открыть завтра', async ({ page }) => {
+test('KEY-01 · retry, select Paris, and open Tomorrow using the keyboard', async ({ page }) => {
   await page.route(forecastURL, (route) => route.abort('connectionreset'), { times: 1 });
   await Promise.all([page.waitForResponse(currentWeather), page.goto('/')]);
   const retry = page.getByRole('button', { name: 'Retry' });
@@ -83,10 +83,10 @@ test('KEY-01 · клавиатурой повторить загрузку, вы
   await expect(firstPoint).not.toHaveCSS('outline-style', 'none');
 });
 
-test.describe('Узкий сенсорный экран', () => {
+test.describe('Narrow touchscreen', () => {
   test.use({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true });
 
-  test('VIEW-01 · свайпом открыть пятый день и сменить единицы графика', async ({ page }) => {
+  test('VIEW-01 · swipe to the fifth day and change the chart units', async ({ page }) => {
     const now = new Date();
     await page.clock.setFixedTime(now);
     const [forecast] = await Promise.all([readForecast(page), page.goto('/')]);
@@ -133,11 +133,11 @@ test.describe('Узкий сенсорный экран', () => {
   });
 });
 
-test.describe('Сенсорный планшет', () => {
+test.describe('Touchscreen tablet', () => {
   const landscape = { width: 1024, height: 768 };
   test.use({ viewport: landscape, isMobile: true, hasTouch: true });
 
-  test('VIEW-02 · сменить город во время загрузки и сохранить день при поворотах планшета', async ({ page }) => {
+  test('VIEW-02 · switch cities while loading and keep the selected day when rotating the tablet', async ({ page }) => {
     const now = new Date();
     await page.clock.setFixedTime(now);
     const finishLondon = await holdRequest(page, forecastURL);

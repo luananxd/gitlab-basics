@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import english from '../../public/locale/en.json' with { type: 'json' };
+import english from '../../src/locale/en.json' with { type: 'json' };
 
 import {
   celsius,
@@ -50,7 +50,9 @@ async function expectSummary(
 
 test.use({ geolocation: { latitude: 48.8566, longitude: 2.3522 }, permissions: ['geolocation'] });
 
-test('DAY-01 · сверить сводку, карточки и график Парижа при выборе завтра и возврате на Today', async ({ page }) => {
+test('DAY-01 · show the Paris summary, cards, and chart when switching between Today and Tomorrow', async ({
+  page,
+}) => {
   const now = new Date();
   await page.clock.setFixedTime(now);
   const { current, forecast } = await readWeather(page, () => page.goto('/'));
@@ -85,7 +87,7 @@ test('DAY-01 · сверить сводку, карточки и график П
   }
 });
 
-test('DAY-02 · показать дату, восход и границу суток Токио в браузере с часовым поясом UTC', async ({ page }) => {
+test('DAY-02 · use Tokyo local dates, sunrise, and day boundaries in a UTC browser', async ({ page }) => {
   const tokyoOffset = 9 * hour;
   const now = Date.now() / 1000;
   const midnight = Math.floor((now + tokyoOffset) / day) * day - tokyoOffset;
@@ -127,7 +129,7 @@ test('DAY-02 · показать дату, восход и границу сут
   await expectTooltip(page, periods[0], periods[1], tokyoOffset);
 });
 
-test('DAY-03 · сверить видимость, влажность и давление в сводке с текущими измерениями Парижа', async ({ page }) => {
+test('DAY-03 · show current visibility, humidity, and pressure in the Paris summary', async ({ page }) => {
   const { current } = await readWeather(page, () => page.goto('/'));
   await expectToday(page, 'Paris, FR');
   const summary = page.getByRole('article', { name: /^today/i });

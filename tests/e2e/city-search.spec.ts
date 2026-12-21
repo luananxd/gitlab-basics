@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await expectToday(page, 'Paris, FR');
 });
 
-test('CITY-01 · выбрать второй Springfield, US и увидеть его погоду за сегодня', async ({ page }) => {
+test('CITY-01 · select the second Springfield, US result and see today’s weather', async ({ page }) => {
   await tomorrowButton(page).click();
   await expect(page.getByRole('article', { name: /^tomorrow/i })).toBeVisible();
 
@@ -39,7 +39,7 @@ test('CITY-01 · выбрать второй Springfield, US и увидеть �
   await expectToday(page, 'Springfield, US');
 });
 
-test('CITY-02 · выйти из пустого поиска и вернуться к прогнозу Парижа', async ({ page }) => {
+test('CITY-02 · close an empty search and return to the Paris forecast', async ({ page }) => {
   const location = page.getByRole('textbox', { name: 'Location' });
   const overview = page.getByRole('article', { name: /^today/i });
   const parisForecast = await overview.innerText();
@@ -56,7 +56,7 @@ test('CITY-02 · выйти из пустого поиска и вернутьс
   await expect(overview).toHaveText(parisForecast, { useInnerText: true });
 });
 
-test('CITY-03 · после потери сети продолжить ввод и открыть прогноз Лондона', async ({ context, page }) => {
+test('CITY-03 · resume typing after a network interruption and open the London forecast', async ({ context, page }) => {
   const location = page.getByRole('textbox', { name: 'Location' });
   const overview = page.getByRole('article', { name: /^today/i });
   const parisForecast = await overview.innerText();
@@ -76,7 +76,7 @@ test('CITY-03 · после потери сети продолжить ввод 
   await expectToday(page, 'London, GB');
 });
 
-test('CITY-04 · выбрать Лондон после запоздалого результата предыдущего поиска', async ({ page }) => {
+test('CITY-04 · select London after a late result from the previous search', async ({ page }) => {
   const location = page.getByRole('textbox', { name: 'Location' });
   const firstSearch = searchFor('Paris,FR');
   const sendFirstSearch = await holdRequest(page, firstSearch);
