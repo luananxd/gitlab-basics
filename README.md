@@ -1,6 +1,6 @@
 # GitLab CI/CD Basics
 
-[Lesson 1 — Introduction](lessons/01_introduction.md)
+[Lesson 2 — Manual deployment](lessons/02_manual_deploy.md)
 
 ![Application main page](./assets/app_preview.png)
 
