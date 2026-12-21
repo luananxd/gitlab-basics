@@ -1,8 +1,5 @@
 # Manual deployment
 
-Before we start, run `git switch lesson_2` in the project root on your computer. This branch includes the Nginx
-configuration we’ll use today.
-
 ## About the project
 
 In this course we’re working with Weathever, a small weather app written in Vue.js. It gets the forecast from
@@ -116,8 +113,9 @@ cp -n /etc/nginx/nginx.conf /etc/nginx/nginx.conf.backup
 nano /etc/nginx/nginx.conf
 ```
 
-Replace the contents of the file with [nginx.conf](../nginx.conf) from the project root. If you’re using Fedora or Arch
-Linux, keep the `user` directive from your original configuration in place of `user www-data;`.
+Replace the contents of the file with [nginx.old.conf](../nginx.old.conf) from the course repository. The name will make
+more sense in the next lesson :) If you’re using Fedora or Arch Linux, keep the `user` directive from your original
+configuration in place of `user www-data;`.
 
 Save the file and run:
 
@@ -204,4 +202,5 @@ deployment!
 Now imagine I’ve just fixed a typo. Which of these commands do I have to run again? And what happens if I delete a file
 from the project? Will `scp` delete it from the server too?
 
-In the next lesson, we’ll see how Docker can help us package the app and its Nginx configuration together.
+In the [next lesson](03_eliminating_routine_tasks.md), we’ll see how Docker can help us package the app and its Nginx
+configuration together.
