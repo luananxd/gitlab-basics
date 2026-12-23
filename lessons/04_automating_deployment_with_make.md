@@ -45,8 +45,8 @@ code_quality:
 Look familiar? These are the [checks from lesson 2](02_manual_deploy.md#check-the-code). We still build the app before
 we run the end-to-end tests because Playwright needs the files in `dist/`.
 
-`code_quality` is a **target**. The commands below it are the **recipe**. Start each command with a **Tab**. If Make
-says `missing separator`, check if your editor used spaces instead.
+`code_quality` is a _target_. The commands below it are the _recipe_. Start each command with a **Tab**. If Make says
+`missing separator`, check if your editor used spaces instead.
 
 And what’s `.PHONY`? Make can also build files. If we had a file called `code_quality`, Make could skip our checks.
 `.PHONY` tells Make that `code_quality` is a task we want to run every time.
@@ -61,7 +61,7 @@ If a check fails, Make stops and shows us the command that failed. Fix the probl
 
 ## Build the image
 
-I don’t want to type the server name and the platform every time. Let’s save them in **variables**.
+I don’t want to type the server name and the platform every time. Let’s save them in _variables_.
 
 ```make
 SERVER ?= whethever
@@ -81,7 +81,7 @@ Why the question mark in `?=`? It sets a default value. If your server uses ARM,
 when you run Make. You can also use your own SSH alias.
 
 Now look at `build_image: code_quality`. Make runs `code_quality` before it builds the image. We call `code_quality` a
-**prerequisite** of `build_image`. If a test fails, Make stops here.
+_prerequisite_ of `build_image`. If a test fails, Make stops here.
 
 Wait a second. Didn’t we just build the app? Yes, we built it on our computer for Playwright. Docker builds it again
 inside the image. We’ll use that one image for both test and production.
@@ -183,7 +183,7 @@ deploy_prod:
 		docker run -d --restart unless-stopped --name production -p 8081:80 "$$image"'
 ```
 
-The first line after `set -e` gets the **image ID** from `testing`. A tag like `weathever:next` can point to a new image
+The first line after `set -e` gets the _image ID_ from `testing`. A tag like `weathever:next` can point to a new image
 after another build. The ID tells us exactly which image the container uses.
 
 Why two dollar signs? Make reads the command first. It turns `$$` into `$`. The shell on the server then saves the ID in
