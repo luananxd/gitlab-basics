@@ -11,9 +11,9 @@ temperature changes during the day.
 We’ll start with a classic approach. Our fathers and their fathers before them used it to deploy applications :) We’ll
 build the app once on our computer and copy the same files to the server twice. First to test, then to production.
 
-For this lesson, a fresh Ubuntu VPS (Virtual Private Server) will do. You can choose any provider you like. You’ll need
-the server’s IP address and SSH access as `root`. We’ll replace the Nginx configuration, so use a separate server for
-the course. You don’t need a domain name.
+For this lesson, a fresh Ubuntu _VPS (Virtual Private Server)_ will do. You can choose any provider you like. You’ll
+need the server’s IP address and SSH access as `root`. We’ll replace the Nginx configuration, so use a separate server
+for the course. You don’t need a domain name.
 
 ## Connect to the server
 
@@ -45,8 +45,8 @@ ssh-keygen -t ed25519 -f ~/.ssh/gitlab_course -C "GitLab course"
 The `-t` flag selects the key type, `-f` tells [ssh-keygen](https://man.openbsd.org/ssh-keygen) where to save the
 private key and `-C` adds a comment to help you recognize it. You’ll get two files:
 
-- `~/.ssh/gitlab_course` is your **private key**. Keep it on your computer and don’t share it with anyone.
-- `~/.ssh/gitlab_course.pub` is your **public key**. This is the one we’ll copy to the server.
+- `~/.ssh/gitlab_course` is your _private key_. Keep it on your computer and don’t share it with anyone.
+- `~/.ssh/gitlab_course.pub` is your _public key_. This is the one we’ll copy to the server.
 
 ```sh
 ssh-copy-id -i ~/.ssh/gitlab_course.pub "root@<YOUR_SERVER_IP>"
@@ -54,7 +54,7 @@ ssh-copy-id -i ~/.ssh/gitlab_course.pub "root@<YOUR_SERVER_IP>"
 
 ### Give the server a name
 
-One last little trick :) I can never remember my server’s IP address, so I’ll give it an alias. I’ll use `whethever`
+One last little trick :) I can never remember my server’s IP address, so I’ll give it an _alias_. I’ll use `whethever`
 throughout the course. If you already use that name for another server, choose a different one. Add these lines to
 `~/.ssh/config` on your computer. Create the file if it doesn’t exist and replace `<YOUR_SERVER_IP>` with the same IP
 address you used earlier.
@@ -150,14 +150,14 @@ npm run test:unit
 npm run dead-code:check
 ```
 
-The first three commands check our formatting, lint rules and types. Unit tests check small parts of the app. The last
+The first three commands check our formatting, lint rules and types. _Unit tests_ check small parts of the app. The last
 command helps us find unused code.
 
 If a check fails, read the output to see what went wrong. Fix the problem and run that check again before moving on.
 
 ## Build the app and deploy it
 
-Wait a second. Didn’t we forget the end-to-end tests?
+Wait a second. Didn’t we forget the _end-to-end tests_?
 
 Our [Playwright configuration](../playwright.config.ts) uses [Vite Preview](https://vite.dev/guide/cli#vite-preview) to
 serve the files from `dist/`. So we need to build the app first. Once the build succeeds, run the tests:
