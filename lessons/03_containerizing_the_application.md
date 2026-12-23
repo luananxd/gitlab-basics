@@ -1,34 +1,35 @@
 # Containerizing the application
 
-Remember the question I asked at the end of the [previous lesson](02_manual_deploy.md)? If I delete a file from the
-project and run `scp` again, will it disappear from the server?
+Remember my question from the [last lesson](02_manual_deploy.md)? If I delete a file from the project and run `scp`
+again, will `scp` delete it from the server too?
 
-Nope. Say I’ve removed an icon from the app. The next build won’t include it, but `scp` will happily leave the old copy
-on the server. And what if I’ve changed the Nginx configuration too? I have to remember to copy that file separately.
+Nope :) Let’s say I delete an icon. It’s gone from the next build, but the old file is still on the server. And if I
+change the Nginx config, I have to copy that file too.
 
-I’d like to pack the app and its Nginx configuration together, try them on my computer and send the whole thing to the
-server. That’s where Docker comes in.
+What if we could put the app and the Nginx config in one package? We could test it on our computer and send it to the
+server. Let’s do that with Docker!
 
 ## Our first Docker image
 
 **On your computer**, [install Docker](https://docs.docker.com/get-started/get-docker/) and open a terminal in the
-project root. If you’re following along with the course repository, run `git switch lesson_3`. You’ll find the finished
-[Dockerfile](../Dockerfile) there. We’ll start with a simpler version and work our way back to it.
+project root. If you’re using the course repo, run `git switch lesson_3`. This branch already has the final
+[Dockerfile](../Dockerfile). We’ll start with a simpler version.
 
-A **Dockerfile** tells Docker how to package our app and everything it needs to run into an **image**. A **container**
-is an isolated instance of that image. How many images do we need for our two environments? Let’s see :)
+A **Dockerfile** tells Docker how to build an **image**. Think of it as a package with our app and everything it needs
+to run. When we run the app, Docker gives it its own space. We call it a **container**. How many images do we need for
+two environments? Let’s see :)
 
 ### Build the app
 
-Replace the contents of `Dockerfile` with these two lines:
+Open `Dockerfile` and replace everything in it with these two lines.
 
 ```dockerfile
 FROM node:24-alpine
 WORKDIR /usr/src/app
 ```
 
-`FROM` selects our **base image**. We need Node.js to build our Vue app, so we’ll start with Node.js 24 on Alpine Linux.
-`WORKDIR` sets the working directory inside the image. Let’s copy the files npm needs into that directory:
+`FROM` tells Docker which image to start with. We call it the **base image**. Ours has Node.js 24 on Alpine Linux.
+`WORKDIR` sets the folder where we’ll run the next commands. Now add these three lines.
 
 ```dockerfile
 COPY package.json .
@@ -36,11 +37,12 @@ COPY package-lock.json .
 RUN npm ci
 ```
 
-Why copy just two files? If I fix a typo in a Vue component, my dependencies stay the same. Docker can
-[reuse the result](https://docs.docker.com/build/cache/optimize/) of `npm ci` on the next build. If I copy the whole
-project first, even that tiny change can make Docker install the dependencies all over again.
+First, we copy the two files npm needs. Then `npm ci` installs the dependencies. Why not copy the whole project now?
+Let’s say I fix a typo in a Vue component. The two files stay the same, so Docker can
+[reuse the result](https://docs.docker.com/build/cache/optimize/) of `npm ci`. If we copy the whole project first,
+Docker may install everything again.
 
-Now add the rest of the app:
+Now let’s add the rest of the app.
 
 ```dockerfile
 COPY . .
@@ -48,48 +50,49 @@ RUN npm run build
 CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0"]
 ```
 
-The first dot in `COPY . .` means the project directory we’ll pass to Docker. The second means our working directory
-inside the image. `RUN` builds the app while Docker builds the image. `CMD` tells Docker what to run when we start a
-container. Remember Vite Preview from our end-to-end tests? We’ll use it again.
+Why two dots in `COPY . .`? The first one means “copy from our project folder”. The second means “copy to
+`/usr/src/app`”. Docker runs `npm run build` when it builds the image. Later, when we start a container, Docker runs the
+command in `CMD`. Remember Vite Preview from our tests? We’ll use it again.
 
-Wait a second. Did we just copy our local `node_modules` over the dependencies we installed with `npm ci`?
+Wait a second. Does `COPY . .` copy `node_modules` from my computer too?
 
-Have a look at [`.dockerignore`](../.dockerignore). It tells Docker which files to leave out. You’ll find
-`node_modules`, `dist` and `*.tar` there. Our course project **does** copy `.env`, so make sure it contains only the
-OpenWeather key for this exercise. If you haven’t set it up yet, follow the [README](../README.md#openweather-api). As
-we saw in the previous lesson, anyone using the app can see that key.
+Nope. Take a look at [`.dockerignore`](../.dockerignore). It tells Docker to skip `node_modules`, `dist` and `*.tar`
+files. Docker still copies `.env`. For this exercise, keep only your OpenWeather key in that file. Anyone who uses the
+app can see the key. The [README](../README.md#openweather-api) shows how to set it up.
 
 ### Run the container locally
 
-Make sure Docker is running, then run these commands from the project root:
+Make sure Docker is running. Then run these commands from the project root.
 
 ```sh
 docker build -t weathever:preview .
 docker run -d --rm --name preview -p 127.0.0.1:8081:4173 weathever:preview
 ```
 
-The first command builds the image. `-t` gives it a name and a tag, and the dot at the end tells Docker to use the
-current directory. The second command starts a container named `preview` in the background (`-d`).
+`docker build` builds our image. We use `-t` to give it a name (`weathever`) and a tag (`preview`). The dot tells Docker
+to use the current folder. `docker run` starts a container called `preview`. The `-d` flag lets it run in the
+background.
 
-What’s going on with all those numbers? Vite listens on port `4173` inside the container. Docker forwards requests from
-port `8081` on your computer to that port. Open [the app](http://127.0.0.1:8081) and search for a city.
+Why do we have two ports here? Open [the app](http://127.0.0.1:8081) and search for a city. Your browser sends a request
+to port `8081` on your computer. Docker sends it to port `4173` inside the container. That’s where Vite Preview runs.
 
-It works? Great! Let’s stop the container so we can reuse port `8081`:
+Does it work? Great! Let’s stop the container so we can use port `8081` again.
 
 ```sh
 docker stop preview
 ```
 
-We used `--rm`, so Docker removes the container when it stops. The image is still there. You can check with
-`docker image ls`.
+We used `--rm`, so Docker removes the container when it stops. What about the image? Run `docker image ls`. It’s still
+there :)
 
 ## Run Nginx inside the container
 
-We needed Node.js, npm and all those dependencies to build the app. But what did we actually send to the server in the
-previous lesson? Just the files from `dist/`. Why carry everything else around?
+We need Node.js and npm to build the app. But remember what we sent to the server last time? Just the files from
+`dist/`. So why send Node.js and npm too?
 
-Let’s use a [multi-stage build](https://docs.docker.com/build/building/multi-stage/). Replace the contents of your
-`Dockerfile` with the following:
+Let’s split the build into two stages. Docker calls this a
+[multi-stage build](https://docs.docker.com/build/building/multi-stage/). Replace the code in `Dockerfile` with this
+version.
 
 ```dockerfile
 FROM node:24-alpine AS build
@@ -108,14 +111,15 @@ COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /usr/src/app/dist /usr/share/nginx/html
 ```
 
-The first stage should look familiar. We’ve named it `build` so we can refer to it in the last line.
+In the first stage, we build the app just like before. We give this stage a name, `build`. Now look at
+`COPY --from=build` in the last line. See where the name comes from?
 
-The second `FROM` starts a fresh stage with Nginx. We copy [nginx.conf](../nginx.conf) from our project and `dist/` from
-the `build` stage. Nginx serves those files from `/usr/share/nginx/html`. The final image contains neither Node.js nor
-our `node_modules` directory.
+The second stage starts with Nginx. We copy [nginx.conf](../nginx.conf) from our project. Then we copy the files from
+`dist/` in the first stage to `/usr/share/nginx/html`. Nginx serves the app from this folder. We leave Node.js and
+`node_modules` in the first stage.
 
-Open `nginx.conf`. Where did ports `8080` and `8081` go? Nginx now listens on port `80` inside each container. Docker
-takes care of the ports on the server.
+Open `nginx.conf`. Where did ports `8080` and `8081` go? Nginx now uses port `80` in each container. We’ll tell Docker
+which port to use on the server.
 
 | Environment | Port on the server | Port inside the container |
 | ----------- | ------------------ | ------------------------- |
@@ -124,32 +128,31 @@ takes care of the ports on the server.
 
 ### Build once, run twice
 
-There’s one small detail to check before we build the image. Your computer and the server might use different CPU
-architectures. **On your computer**, check the server’s architecture using the SSH alias from the previous lesson. I’ll
-keep using `whethever` for the server and `weathever` for the Docker image.
+Your computer and the server may use different CPU architectures. Let’s check which one the server uses. Run this
+command **on your computer**. I’ll use `whethever` for the SSH alias and `weathever` for the image name.
 
 ```sh
 ssh whethever "uname -m"
 ```
 
-If you see `x86_64`, use `linux/amd64` as shown below. For `aarch64`, use `linux/arm64`. The
-[`--platform` flag](https://docs.docker.com/build/building/multi-platform/) tells Docker which platform to build for.
+The [`--platform` flag](https://docs.docker.com/build/building/multi-platform/) tells Docker which system to build the
+image for. If you see `x86_64`, use the command below. If you see `aarch64`, change `linux/amd64` to `linux/arm64`.
 
 ```sh
 docker build --platform linux/amd64 -t weathever:1 .
 docker image ls weathever
 ```
 
-Compare the sizes of the two images. See how much space we saved by leaving the build tools behind? We’ll use `1` as the
-tag for our first release. Let’s try it locally. If your computer can’t run images for the server’s architecture, skip
-the local preview and check the app in the test environment below.
+Look at the sizes of `weathever:preview` and `weathever:1`. See how much smaller the new image is? The `1` is the tag
+for our first release. Let’s try it on our computer. If your computer can’t run this image, skip the next two commands.
+We’ll check the app in the test environment later.
 
 ```sh
 docker run -d --rm --name preview -p 127.0.0.1:8081:80 weathever:1
 ```
 
-Open [the same address](http://127.0.0.1:8081) and try the same city search. This time Nginx is serving the app. When
-you’re done, stop the preview container:
+Open [the same address](http://127.0.0.1:8081) and search for a city again. This time Nginx serves the app. When you’re
+done, stop the container.
 
 ```sh
 docker stop preview
@@ -157,8 +160,8 @@ docker stop preview
 
 ## Deploy the image
 
-**On your computer**, run the [checks from the previous lesson](02_manual_deploy.md#check-the-code) before deploying. If
-you change the code, rebuild the image. Then save it to a file and copy it to the server:
+**On your computer**, run the [checks from the last lesson](02_manual_deploy.md#check-the-code). If you change the code,
+build the image again. Now save the image to a file, copy it to the server and connect over SSH.
 
 ```sh
 docker save -o weathever.tar weathever:1
@@ -167,57 +170,60 @@ scp weathever.tar whethever:~/images/
 ssh whethever
 ```
 
-Yes, we’re still using `scp` :) But now we’re sending one archive. When we start a new container, Nginx will serve only
-the files packaged in the image. That old file we left on the server won’t be in the way anymore.
+Yes, we’re still using `scp` :) This time we send just one file, `weathever.tar`. Remember that old icon? It’s still on
+the server. But once we start the container, Nginx will only see the files inside it.
 
-**On the server**, [install Docker Engine](https://docs.docker.com/engine/install/) if you haven’t already. We’re logged
-in as `root`, just like in the previous lesson. Load the image and check the Nginx configuration:
+**On the server**, [install Docker Engine](https://docs.docker.com/engine/install/) if you haven’t done that yet. We’re
+logged in as `root`, just like last time. The first command loads our image. The second checks the Nginx config inside a
+temporary container.
 
 ```sh
 docker load -i ~/images/weathever.tar
 docker run --rm weathever:1 nginx -t
 ```
 
-If the check fails, leave the current Nginx service running and fix the error first.
+If you see an error, fix it first. Keep the old Nginx service running for now.
 
-Remember who’s using ports `8080` and `8081` right now? The Nginx service we installed in the previous lesson. Stopping
-it takes **both environments** offline until we start their containers. Let’s do this on our course server only.
+Can we start our containers now? Almost! The old Nginx service still uses ports `8080` and `8081`. We need to stop it
+first. **Both environments will be offline** until we start their containers. Only do this on the server you use for
+this course.
 
-This time we’ll [publish the ports](https://docs.docker.com/engine/network/port-publishing/) on all network interfaces
-so we can reach the app from our computer. Use your provider’s firewall to limit access to your IP address.
+This time we’ll [publish the ports](https://docs.docker.com/engine/network/port-publishing/) on all the server’s network
+interfaces. This means other people may be able to open the app too. Use your provider’s firewall to allow access only
+from your IP address.
 
 ```sh
 systemctl stop nginx
 docker run -d --restart unless-stopped --name testing -p 8080:80 weathever:1
 ```
 
-Open `http://<YOUR_SERVER_IP>:8080` and check the forecast. If everything looks good, start production from the **same
-image**:
+Open `http://<YOUR_SERVER_IP>:8080` and check the forecast. Does it work? Great! Let’s use the **same image** for
+production.
 
 ```sh
 docker run -d --restart unless-stopped --name production -p 8081:80 weathever:1
 docker ps
 ```
 
-You should see two containers, `testing` and `production`, both running `weathever:1`. Open
-`http://<YOUR_SERVER_IP>:8081` and try the same search.
+Look at the output of `docker ps`. You should see two containers, `testing` and `production`. Both use `weathever:1`.
+Open `http://<YOUR_SERVER_IP>:8081` and search for the same city.
 
-Once both environments work, disable the old Nginx service so it won’t try to grab those ports after a reboot:
+If both environments work, disable the old Nginx service. This way it won’t start again when the server restarts.
 
 ```sh
 systemctl disable nginx
 ```
 
-We used `--restart unless-stopped` so Docker will start the containers again when the Docker daemon restarts, unless
-we’ve stopped them ourselves.
+What about our containers? Thanks to `--restart unless-stopped`, they start again when Docker restarts. If we stop one
+by hand, it stays stopped.
 
 ### What if the app doesn’t open?
 
-Run `docker ps -a` on the server. If the test container keeps restarting, check `docker logs testing`. For production,
-use `docker logs production`.
+Run `docker ps -a` on the server. If `testing` keeps restarting, run `docker logs testing` to see the error. For
+`production`, run `docker logs production`.
 
-If you need to bring the previous deployment back, stop the containers you started, remove them and start the old Nginx
-service again. If you’ve only started `testing`, leave `production` out of both commands.
+Want to go back to the old version? Stop and remove the containers. Then start the old Nginx service again. If you only
+started `testing`, leave `production` out of the first two commands.
 
 ```sh
 docker stop testing production
@@ -227,8 +233,8 @@ systemctl enable --now nginx
 
 ## Conclusion
 
-So, how many images did we need? Just one :) We built it on our computer and started two containers from it on the
+So, how many images did we need? Just one :) We built it on our computer and used it to start two containers on the
 server.
 
-But I still have to remember how to build the image, save it, send it to the server and start the containers. Wouldn’t
-it be nice to type just one command? That’s what we’ll do in the next lesson with a Makefile.
+But I still have to build the image, save it, copy it to the server and start the containers. Can we do all that with
+one command? We’ll try it in the next lesson with a Makefile.
