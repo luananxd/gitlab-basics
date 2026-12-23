@@ -1,6 +1,6 @@
 # GitLab CI/CD Basics
 
-[Lesson 2 — Manual deployment](lessons/02_manual_deploy.md)
+[Lesson 3 — Containerizing the application](lessons/03_containerizing_the_application.md)
 
 ![Application main page](./assets/app_preview.png)
 
