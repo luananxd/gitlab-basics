@@ -15,9 +15,9 @@ server. Let’s do that with Docker!
 project root. If you’re using the course repo, run `git switch lesson_3`. This branch already has the final
 [Dockerfile](../Dockerfile). We’ll start with a simpler version.
 
-A **Dockerfile** tells Docker how to build an **image**. Think of it as a package with our app and everything it needs
-to run. When we run the app, Docker gives it its own space. We call it a **container**. How many images do we need for
-two environments? Let’s see :)
+A _Dockerfile_ tells Docker how to build an _image_. Think of it as a package with our app and everything it needs to
+run. When we run the app, Docker gives it its own space. We call it a _container_. How many images do we need for two
+environments? Let’s see :)
 
 ### Build the app
 
@@ -28,7 +28,7 @@ FROM node:24-alpine
 WORKDIR /usr/src/app
 ```
 
-`FROM` tells Docker which image to start with. We call it the **base image**. Ours has Node.js 24 on Alpine Linux.
+`FROM` tells Docker which image to start with. We call it the _base image_. Ours has Node.js 24 on Alpine Linux.
 `WORKDIR` sets the folder where we’ll run the next commands. Now add these three lines.
 
 ```dockerfile
@@ -69,8 +69,8 @@ docker build -t weathever:preview .
 docker run -d --rm --name preview -p 127.0.0.1:8081:4173 weathever:preview
 ```
 
-`docker build` builds our image. We use `-t` to give it a name (`weathever`) and a tag (`preview`). The dot tells Docker
-to use the current folder. `docker run` starts a container called `preview`. The `-d` flag lets it run in the
+`docker build` builds our image. We use `-t` to give it a name (`weathever`) and a _tag_ (`preview`). The dot tells
+Docker to use the current folder. `docker run` starts a container called `preview`. The `-d` flag lets it run in the
 background.
 
 Why do we have two ports here? Open [the app](http://127.0.0.1:8081) and search for a city. Your browser sends a request
@@ -91,7 +91,7 @@ We need Node.js and npm to build the app. But remember what we sent to the serve
 `dist/`. So why send Node.js and npm too?
 
 Let’s split the build into two stages. Docker calls this a
-[multi-stage build](https://docs.docker.com/build/building/multi-stage/). Replace the code in `Dockerfile` with this
+[_multi-stage build_](https://docs.docker.com/build/building/multi-stage/). Replace the code in `Dockerfile` with this
 version.
 
 ```dockerfile

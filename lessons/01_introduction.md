@@ -21,14 +21,13 @@ watched a few videos about CI/CD, but I couldn’t find answers to my questions.
 
 ## What are CI and CD?
 
-With **continuous integration (CI)**, we frequently merge small changes into a shared branch. Automated checks and tests
+With _continuous integration (CI)_, we frequently merge small changes into a shared branch. Automated checks and tests
 let us know if we’ve broken something while we still remember what we changed :)
 
 ![Our GitLab pipeline running code quality checks and tests](../assets/working_pipeline.png)
 
-With **continuous delivery (CD)**, we automate the steps that get the app ready for release. We still decide when to
-deploy it to production. If every change that passes the checks goes live automatically, that’s **continuous
-deployment**.
+With _continuous delivery (CD)_, we automate the steps that get the app ready for release. We still decide when to
+deploy it to production. If every change that passes the checks goes live automatically, that’s _continuous deployment_.
 
 ## What we’ll do
 
