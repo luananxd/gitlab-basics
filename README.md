@@ -1,6 +1,6 @@
 # GitLab CI/CD Basics
 
-[Lesson 3 — Containerizing the application](lessons/03_containerizing_the_application.md)
+[Lesson 4 — Deploy with a Makefile](lessons/04_automating_deployment_with_make.md)
 
 ![Application main page](./assets/app_preview.png)
 
