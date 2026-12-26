@@ -10,13 +10,13 @@ default:
   image: node:24-alpine
 
 stages:
-  - prepare
+  - .pre
   - code quality
   - tests
 
 install:
   interruptible: true
-  stage: prepare
+  stage: .pre
   script:
     - npm ci --cache .npm --prefer-offline
   cache:

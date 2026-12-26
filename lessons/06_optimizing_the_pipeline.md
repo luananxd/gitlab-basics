@@ -39,7 +39,7 @@ default:
   image: node:24-alpine
 
 stages:
-  - prepare
+  - .pre
   - lint
   - formatting
   - types
@@ -47,7 +47,7 @@ stages:
   - tests
 
 install:
-  stage: prepare
+  stage: .pre
   script:
     - npm ci --cache .npm --prefer-offline
   cache:
@@ -139,7 +139,7 @@ Replace the `stages` block with these three stages.
 
 ```yaml
 stages:
-  - prepare
+  - .pre
   - code quality
   - tests
 ```
