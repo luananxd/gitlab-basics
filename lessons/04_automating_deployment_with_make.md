@@ -1,18 +1,18 @@
 # Deploy with a Makefile
 
-Remember how many commands we ran in the [last lesson](03_containerizing_the_application.md)? I can remember
-`docker build`. But what was the flag for the server’s CPU? And did I run the tests before I sent the image to the
-server?
+Weathever now speaks German. At least it does on our computer :)
 
-I’d like to type `make deploy_test`, check the app in my browser and then type `make deploy_prod`. That’s it. Let’s do
-it :)
+The [translations](../src/locale/de.json) are ready on the `lesson_4` branch. Open the language menu on ports `8080` and
+`8081`. You won’t find **Deutsch** on either list yet. Both containers on the server still run the version we
+[deployed with Docker](03_containerizing_the_application.md). Leave them running for now.
+
+To get that one new option into the menu, we need to run the checks, build the image, save it to a file, copy it to the
+server and start a new container. And we’ll do it all again for the next change.
+
+I’d like to type `make deploy_test`, check the app in my browser and then type `make deploy_prod`. Let’s put the rest of
+the commands in a Makefile.
 
 ## Our first target
-
-We’ll work on the `lesson_4` branch. Leave both containers from the last lesson running on the server.
-
-Let’s say we’ve just added German to Weathever. You’ll find the [translations](../src/locale/de.json) in this branch.
-Before we deploy anything, open the language menu on ports `8080` and `8081`. Can you find **Deutsch**? Not yet :)
 
 First, let’s check if you have GNU Make. Run `make --version` on Linux or `gmake --version` on macOS. If the command is
 missing, install Make with the command for your system.
