@@ -2,6 +2,7 @@ import { createI18n } from 'vue-i18n';
 
 import { SUPPORTED_LANGUAGES } from '@/constants/language';
 import arJSON from '@/locale/ar.json';
+import deJSON from '@/locale/de.json';
 import enJSON from '@/locale/en.json';
 import esJSON from '@/locale/es.json';
 import frJSON from '@/locale/fr.json';
@@ -21,6 +22,7 @@ export const i18n = createI18n({
     ar: arJSON,
     zh: zhJSON,
     ko: koJSON,
+    de: deJSON,
   },
 });
 

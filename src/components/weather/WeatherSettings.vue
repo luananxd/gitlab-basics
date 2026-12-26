@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ElConfigProvider } from 'element-plus';
 import ar from 'element-plus/es/locale/lang/ar';
+import de from 'element-plus/es/locale/lang/de';
 import en from 'element-plus/es/locale/lang/en';
 import es from 'element-plus/es/locale/lang/es';
 import fr from 'element-plus/es/locale/lang/fr';
@@ -33,7 +34,7 @@ const location = defineModel<City>('location');
 const { t } = useI18n();
 const { locale, setLanguage } = useLanguage();
 
-const elementLocales = { en, fr, es, ar, zh, ko };
+const elementLocales = { en, fr, es, ar, zh, ko, de };
 
 const languageOptions = [
   { value: 'en', label: 'English' },
@@ -42,6 +43,7 @@ const languageOptions = [
   { value: 'ar', label: 'العربية' },
   { value: 'zh', label: '中文' },
   { value: 'ko', label: '한국어' },
+  { value: 'de', label: 'Deutsch' },
 ];
 
 const elementLocale = computed(() => elementLocales[locale.value]);

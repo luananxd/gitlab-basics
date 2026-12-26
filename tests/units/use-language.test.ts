@@ -9,13 +9,19 @@ describe('getUserPreferredLanguage', () => {
   });
 
   it('selects the first supported browser language regardless of case or region', () => {
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-DE', 'FR-ca', 'en-US']);
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['it-IT', 'FR-ca', 'en-US']);
 
     expect(getUserPreferredLanguage()).toBe('fr');
   });
 
+  it('uses German when the browser prefers it', () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-DE', 'en-US']);
+
+    expect(getUserPreferredLanguage()).toBe('de');
+  });
+
   it.each([
-    { condition: 'only unsupported languages', languages: ['de-DE'] },
+    { condition: 'only unsupported languages', languages: ['it-IT'] },
     { condition: 'no language preferences', languages: [] },
   ])('falls back to English when the browser lists $condition', ({ languages }) => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(languages);
@@ -39,7 +45,7 @@ describe('useLanguage', () => {
     setLanguage('ar');
     expect([locale.value, html.lang, html.dir]).toEqual(['ar', 'ar', 'rtl']);
 
-    setLanguage('de');
+    setLanguage('it');
     expect([locale.value, html.lang, html.dir]).toEqual(['ar', 'ar', 'rtl']);
 
     setLanguage('fr');
