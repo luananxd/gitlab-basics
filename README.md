@@ -1,6 +1,6 @@
 # GitLab CI/CD Basics
 
-[Lesson 6 — Optimizing the pipeline](lessons/06_optimizing_the_pipeline.md)
+[Lesson 7 — Building the application](lessons/07_building_the_application.md)
 
 ![Application main page](./assets/app_preview.png)
 

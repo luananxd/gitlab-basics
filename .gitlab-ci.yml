@@ -13,6 +13,7 @@ stages:
   - .pre
   - code quality
   - tests
+  - build
 
 install:
   interruptible: true
@@ -62,3 +63,36 @@ unit tests:
   stage: tests
   script:
     - npm run test:unit
+
+build image:
+  stage: build
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^release\/.+$/'
+  needs:
+    - job: linting
+    - job: format
+    - job: types
+    - job: dead code
+    - job: unit tests
+  image: docker:29.10.2-cli
+  services:
+    - name: docker:29.10.2-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: 'tcp://docker:2376'
+    DOCKER_TLS_CERTDIR: '/certs'
+    DOCKER_TLS_VERIFY: '1'
+    DOCKER_CERT_PATH: '/certs/client'
+  before_script:
+    - docker info
+    - apk add --no-cache jq
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - test -n "$VITE_OPENWEATHER_API_KEY" || { echo "Missing OpenWeather API key"; exit 1; }
+    - printf 'VITE_OPENWEATHER_API_KEY=%s\n' "$VITE_OPENWEATHER_API_KEY" > .env
+    - docker buildx build --push --metadata-file image.json -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+    - sh .ci/collect-image-metadata.sh
+  artifacts:
+    reports:
+      dotenv: build.env
+    expire_in: 14 days
