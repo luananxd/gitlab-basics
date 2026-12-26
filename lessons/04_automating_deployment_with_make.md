@@ -12,20 +12,23 @@ it :)
 **On your computer**, open a terminal in the project root and run `git switch lesson_4`. We’ll use the two containers
 from the last lesson. Leave them running on the server.
 
-First, let’s check if you have Make.
-
-```sh
-make --version
-```
-
-If you see GNU Make and a version number, you’re ready. Otherwise, install it on your computer.
+First, let’s check if you have GNU Make. Run `make --version` on Linux or `gmake --version` on macOS. If the command is
+missing, install Make with the command for your system.
 
 | System           | Command                                    |
 | ---------------- | ------------------------------------------ |
 | Ubuntu or Debian | `sudo apt update && sudo apt install make` |
 | Fedora           | `sudo dnf install make`                    |
 | Arch Linux       | `sudo pacman -S make`                      |
-| macOS            | `xcode-select --install`                   |
+| macOS            | `brew install make`                        |
+
+Why `gmake` on macOS? That’s the name [Homebrew](https://formulae.brew.sh/formula/make) gives GNU Make. To use `make` in
+this terminal just like in the examples below, run these two lines.
+
+```sh
+export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+make --version
+```
 
 Make reads a file called `Makefile`. We can put a few commands in it, give them a name and run them together. Open the
 [Makefile](../Makefile) in the project root. The full file is already there. Let’s go through it one part at a time.
