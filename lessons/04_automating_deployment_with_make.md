@@ -9,8 +9,7 @@ it :)
 
 ## Our first target
 
-**On your computer**, open a terminal in the project root and run `git switch lesson_4`. We’ll use the two containers
-from the last lesson. Leave them running on the server.
+We’ll work on the `lesson_4` branch. Leave both containers from the last lesson running on the server.
 
 Let’s say we’ve just added German to Weathever. You’ll find the [translations](../src/locale/de.json) in this branch.
 Before we deploy anything, open the language menu on ports `8080` and `8081`. Can you find **Deutsch**? Not yet :)
