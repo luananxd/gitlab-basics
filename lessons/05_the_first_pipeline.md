@@ -6,79 +6,99 @@ before I push my changes. But what if I forget?
 Well, I could put a sticky note on my monitor :) Or I could ask GitLab to run the checks every time I push. Let’s try
 the second option.
 
-## Who runs the checks?
+## From the Makefile to a pipeline
 
-Take a look at the [Makefile](../Makefile). Let’s pick one command, `npm run lint:check`. How do we get GitLab to run
-it?
+Let’s say I’ve just changed the German translation and `make code_quality` failed. Did I mess up the formatting? Or did
+I break a test? I have to go through the output to find out.
 
-- A _job_ is a task. Our first job will install the dependencies and run the linter.
-- A _runner_ picks up a job from GitLab, runs its commands and sends the result back to GitLab.
-- A _stage_ groups jobs together. By default, jobs in the same stage can run at the same time. The next stage waits for
-  the current one to pass.
+Look at the commands in our [Makefile](../Makefile). What if we could see a separate result for each check in GitLab?
 
-Put these stages and jobs together and you have a [_pipeline_](https://docs.gitlab.com/ci/pipelines/). How many jobs do
-we need for our first pipeline? Just one.
+We can do that with _jobs_. A job is a task with a name and a list of commands. For example, we can call a job `linting`
+and ask it to install the dependencies and run the linter. If either command fails, GitLab marks the job as failed. Now
+I know which log to open.
+
+Does the linter need to wait for the formatting check? I don’t see why it should. Let’s put them in the same _stage_. A
+stage groups jobs that can run at the same time. We’ll call ours `code quality`.
+
+What about the unit tests? Imagine they take ten minutes. If we can spot a typo in ten seconds, why spend ten minutes
+running the tests? Let’s put them in a second stage called `tests`. By default, GitLab waits for all the jobs in one
+stage to pass before it starts the next one.
+
+Together, these jobs and stages make up our [_pipeline_](https://docs.gitlab.com/ci/pipelines/). Each time we push a
+change, GitLab can run the whole pipeline for that commit. Here’s what ours will look like.
+
+| Stage | `code quality`                            | `tests`      |
+| ----- | ----------------------------------------- | ------------ |
+| Jobs  | `linting`, `format`, `types`, `dead code` | `unit tests` |
+
+Who actually runs the commands? A _runner_ is a program that picks up a job, runs its commands and sends the result back
+to GitLab. In this course, we’ll use a [runner hosted by GitLab](https://docs.gitlab.com/ci/runners/hosted_runners/). If
+you’d like to run your own, you can [install GitLab Runner](https://docs.gitlab.com/runner/install/) and
+[register it](https://docs.gitlab.com/runner/register/).
+
+## How does a job know which branch I pushed to?
+
+Remember `SERVER` in our Makefile? We could change the server name without editing every command that used it. A _CI/CD
+variable_ works much the same way. It has a name and a value, and we can use that name in our jobs.
+
+We can define our own variables, but GitLab already knows which branch I pushed to and which commit it’s checking. It
+gives us this information through [_predefined variables_](https://docs.gitlab.com/ci/variables/predefined_variables/).
+Here are three we’ll use today.
+
+| Variable              | What it tells us                            | Example          |
+| --------------------- | ------------------------------------------- | ---------------- |
+| `CI_PIPELINE_SOURCE`  | What triggered the pipeline                 | `push`           |
+| `CI_COMMIT_BRANCH`    | The branch name in a branch pipeline        | `feature/checks` |
+| `CI_COMMIT_SHORT_SHA` | The first eight characters of the commit ID | `a1b2c3d4`       |
+
+Let’s try one. In a shell command, we put `$` before the variable name to read its value. If I push to `feature/checks`,
+what will `echo "Branch $CI_COMMIT_BRANCH"` print?
 
 ## Run the linter
 
-**On your computer**, open the project folder. We’ll start with the app from lesson 4 and work in a new branch in your
-fork. The `lesson_5` branch has the finished pipeline if you want to check your work.
+In your fork, start with the code from `lesson_4` and work on `feature/checks`. You can find the finished pipeline in
+`lesson_5`.
 
-```sh
-git switch -c feature/checks lesson_4
-```
+Create `.gitlab-ci.yml` in the project root, next to the Makefile. GitLab reads this file to find out which jobs to run.
+We’ll write it in _YAML_. Use spaces for indentation. Remember those tabs we needed in the Makefile? Leave them there :)
 
-If you already created `feature/checks` for the exercise, run `git switch feature/checks` instead.
-
-In GitLab, open your fork and go to **Settings > CI/CD**. Expand **Runners**. We’ll use a Linux runner that runs jobs in
-Docker containers. On GitLab.com, you can use one of the
-[shared runners](https://docs.gitlab.com/ci/quick_start/#ensure-you-have-runners-available). If you run your own, use
-the [Docker executor](https://docs.gitlab.com/runner/executors/docker/).
-
-Create a file called `.gitlab-ci.yml` in the project root, next to the Makefile. GitLab reads this file to find out
-which jobs to run. We’ll write it in _YAML_. Use spaces for indentation. Remember those tabs we needed in the Makefile?
-Leave them there :)
+Let’s start with just the linter.
 
 ```yaml
 stages:
-  - lint
+  - code quality
 
 linting:
-  stage: lint
+  stage: code quality
   image: node:24-alpine
   script:
+    - echo "Branch $CI_COMMIT_BRANCH"
     - npm ci
     - npm run lint:check
 ```
 
-`stages` lists the stages in the order we want them to run. We have one stage called `lint`. The job is called
-`linting`, and `stage: lint` tells GitLab where it belongs.
+See the difference between `stages` and `stage`? The first lists the stages in order. The second tells GitLab which
+stage the `linting` job belongs to.
 
-What about `image`? The runner starts a fresh container with Node.js 24 and npm. It gets a copy of our code, but the
-`node_modules` folder is still on our computer. That’s why the first command in `script` is `npm ci`. It installs the
+The runner uses `image` to start a fresh container with Node.js 24 and npm. It gets a copy of our code, but the
+`node_modules` folder is still on our computer. So after we print the branch name, we run `npm ci` to install the
 dependencies from `package-lock.json`. Then we can run the linter.
 
-Let’s push our changes. I’ll use `origin` for my fork. If you’re not sure what yours is called, check `git remote -v`.
+Push the change to `feature/checks` and open **Build > Pipelines** in your fork. Find your commit, open the pipeline and
+click **linting**. You’re looking at the _job log_. Can you find `Branch feature/checks` in it? GitLab filled in the
+branch name for us.
 
-```sh
-git add .gitlab-ci.yml
-git commit -m "Run the linter in GitLab"
-git push -u origin feature/checks
-```
+If the job passed, congratulations! You’ve just run your first pipeline. If it failed, look for the command that failed
+in the log. Try it on your computer, fix the problem and push the fix.
 
-Open **Build > Pipelines** in your fork. Find your commit, open the pipeline and click **linting**. You’re looking at
-the _job log_. Can you find both commands from `script`? If the job passed, congratulations! You’ve just run your first
-pipeline.
+## Add the rest of the checks
 
-If the job stays **pending**, check that a runner is online and can pick up jobs without tags. If it **failed**, find
-the command that failed in the log. Try it on your computer, fix the problem and push the fix.
+Let’s add the other three code quality checks and the unit tests. We’ll leave the build and the browser tests for later.
 
-## One job at a time
+All five jobs need Node.js and the project dependencies. We can put the settings they share in `default`. The runner
+will run the commands in `before_script` before each job’s own `script`.
 
-Let’s add four more checks from `make code_quality`. We’ll leave the build and the browser tests for later. For now, I’d
-like to see which check failed without opening the log.
-
-Replace the contents of `.gitlab-ci.yml` with this version.
+Replace the contents of `.gitlab-ci.yml` with this version. We can leave out the `echo` for now.
 
 ```yaml
 default:
@@ -87,29 +107,26 @@ default:
     - npm ci
 
 stages:
-  - lint
-  - formatting
-  - types
-  - dead code
+  - code quality
   - tests
 
 linting:
-  stage: lint
+  stage: code quality
   script:
     - npm run lint:check
 
 format:
-  stage: formatting
+  stage: code quality
   script:
     - npm run format:check
 
 types:
-  stage: types
+  stage: code quality
   script:
     - npm run types
 
 dead code:
-  stage: dead code
+  stage: code quality
   script:
     - npm run dead-code:check
 
@@ -119,32 +136,26 @@ unit tests:
     - npm run test:unit
 ```
 
-Where did `npm ci` go? Look at `default`. All five jobs use the same image and run `before_script` before their own
-`script`. So, how many times will we install the dependencies if all five jobs pass?
+Push the change and open the new pipeline. Look at the four jobs in `code quality`. They can run _in parallel_ if enough
+runners are available. When does `unit tests` start?
 
-```sh
-git add .gitlab-ci.yml
-git commit -m "Run the code checks one at a time"
-git push
-```
+Let’s say the first three jobs finish in 20 seconds, but the last one takes a minute. Our tests wait the whole minute.
+And if `format` fails because I forgot a space, GitLab skips the tests. Do I really want to push a fix just to find out
+if my tests pass?
 
-Open the new pipeline. We put each job in its own stage, so you should see them run in this order.
+We’ve saved some work when a check fails, but we have to wait longer for the test results when everything passes.
 
-```text
-linting → format → types → dead code → unit tests
-```
-
-What happens if `format` fails? GitLab skips the last three jobs. We’ll have to fix the formatting and push again before
-we find out if the unit tests pass.
-
-And the answer to my question? **Five times.** Open the logs of two jobs and look for `npm ci` in each one. We wrote the
-command once, but each job starts in a fresh container. Keep this pipeline open. We’ll come back to it in the next
-lesson.
+Here’s another question. We wrote `npm ci` once. How many times did we run it? Open the logs of two jobs and look for
+`npm ci`. Each job starts in a fresh container, so if all five jobs run, we install the same dependencies **five
+times**. We’ll come back to this in the next lesson.
 
 ## When should GitLab create a pipeline?
 
 I use `feature/` branches to work on new features and `release/` branches to prepare a release. Let’s run the checks
 only when we push to one of these branches.
+
+We used `CI_COMMIT_BRANCH` in a job. GitLab also knows the branch name and the pipeline source before it creates the
+pipeline. That means we can use these variables to decide whether to create one at all.
 
 Add this block at the top of `.gitlab-ci.yml`, above `default`. Keep the rest of the file.
 
@@ -177,37 +188,27 @@ pipeline.
 Both branches run the same checks for now. Later we’ll add jobs that build and deploy the app only on `release/`
 branches.
 
-## Did GitLab check my commit?
+## Print the commit ID in the job log
 
-We haven’t changed the app, so there’s nothing new to see on ports `8080` and `8081`. Let’s make a small change we can
-see in GitLab instead.
+I’ve pushed a few changes to `feature/checks` by now. If I have two job logs open, the branch name is the same in both.
+How can I tell which commit each job checked?
 
-GitLab gives us [_predefined variables_](https://docs.gitlab.com/ci/variables/predefined_variables/). We’ve already used
-two of them in our rules. One more, `$CI_COMMIT_SHORT_SHA`, gives us the first eight characters of the commit ID.
-
-Add one line to the `linting` job, just before `npm run lint:check`. Here’s what the job should look like now.
+Let’s use `$CI_COMMIT_SHORT_SHA`. Add one line to the `linting` job, just before `npm run lint:check`.
 
 ```yaml
 linting:
-  stage: lint
+  stage: code quality
   script:
     - echo "Checking $CI_COMMIT_SHORT_SHA"
     - npm run lint:check
 ```
 
-```sh
-git add .gitlab-ci.yml
-git commit -m "Limit pipelines to feature and release pushes and log the commit ID"
-git push
-git rev-parse --short=8 HEAD
-```
-
-Open the latest pipeline for `feature/checks` and click **linting**. Find the line that starts with `Checking`. Does the
-ID match the one in your terminal and the one on the pipeline page?
+Push the change to `feature/checks` and open the latest pipeline. Click **linting** and find the line that starts with
+`Checking`. Does the ID match the first eight characters of the commit ID on the pipeline page?
 
 ## Conclusion
 
 Now I can throw away that sticky note :) Every time I push to `feature/checks`, GitLab runs the checks for me.
 
-But why should the unit tests wait for the linter? And do we really need to install the same dependencies five times?
-Let’s fix both problems in the next lesson.
+But why should the unit tests wait for the formatting check? And do we really need to install the same dependencies five
+times? Let’s fix both problems in the next lesson.

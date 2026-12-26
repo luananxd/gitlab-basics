@@ -10,30 +10,27 @@ default:
     - npm ci
 
 stages:
-  - lint
-  - formatting
-  - types
-  - dead code
+  - code quality
   - tests
 
 linting:
-  stage: lint
+  stage: code quality
   script:
     - echo "Checking $CI_COMMIT_SHORT_SHA"
     - npm run lint:check
 
 format:
-  stage: formatting
+  stage: code quality
   script:
     - npm run format:check
 
 types:
-  stage: types
+  stage: code quality
   script:
     - npm run types
 
 dead code:
-  stage: dead code
+  stage: code quality
   script:
     - npm run dead-code:check
 
