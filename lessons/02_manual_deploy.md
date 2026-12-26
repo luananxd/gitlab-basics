@@ -11,8 +11,8 @@ temperature changes during the day.
 We’ll start with a classic approach. Our fathers and their fathers before them used it to deploy applications :) We’ll
 build the app once on our computer and copy the same files to the server twice. First to test, then to production.
 
-**On your computer**, open the project folder and run `git switch lesson_2`. We won’t change the app yet. Our first task
-is to get Weathever running on both ports. See the purple bar at the top of the screenshot? Remember that color :)
+We’ll use the app from `lesson_2` as it is. Our first task is to get Weathever running on both ports. See the purple bar
+at the top of the screenshot? Remember that color :)
 
 For this lesson, a fresh Ubuntu _VPS (Virtual Private Server)_ will do. You can choose any provider you like. You’ll
 need the server’s IP address and SSH access as `root`. We’ll replace the Nginx configuration, so use a separate server
