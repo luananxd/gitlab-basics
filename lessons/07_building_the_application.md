@@ -1,9 +1,16 @@
 # Building the application
 
-Let’s say all five checks have passed and we’re ready to release Weathever. What’s the next step?
+## What will change?
 
-So far, we’ve opened a terminal on our computer and run `make deploy_test`. Take a look at the [Makefile](../Makefile).
-Before it sends anything to the server, it runs the checks again :)
+We’ll add a `build` stage to the release pipeline. When we push the same commit to `feature/checks` and `release/light`,
+only `release/light` will have a fourth stage with a `build image` job. Once it passes, we’ll find the image in
+**Deploy > Container registry** under the commit ID.
+
+## What happens after the checks?
+
+Let’s say all five checks have passed and we’re ready to release Weathever. So far, we’ve opened a terminal on our
+computer and run `make deploy_test`. Take a look at the [Makefile](../Makefile). Before it sends anything to the server,
+it runs the checks again :)
 
 Let’s pick up where [our pipeline](06_optimizing_the_pipeline.md) left off. We’ll build a Docker image once the checks
 pass and save it in GitLab. In the next lesson, our server will download that image.
@@ -25,7 +32,7 @@ Keep `workflow` as it is. Add `build` at the end of `stages`.
 
 ```yaml
 stages:
-  - .pre
+  - install
   - code quality
   - tests
   - build
@@ -183,9 +190,11 @@ folder called `.ci` in the project root and add a file called `collect-image-met
 set -eu
 
 IMAGE_DIGEST=$(jq -er '."containerimage.digest"' image.json)
+
 printf 'IMAGE_DIGEST=%s\n' "$IMAGE_DIGEST" > build.env
 printf 'IMAGE_TAG=%s\n' "$CI_COMMIT_SHA" >> build.env
 printf 'IMAGE_REF=%s@%s\n' "$CI_REGISTRY_IMAGE" "$IMAGE_DIGEST" >> build.env
+
 cat build.env
 ```
 
@@ -255,8 +264,8 @@ Pipelines** and compare the two runs.
 | `release/light`  | The same six jobs, followed by `build image` |
 
 Open `build image`. Look for the **Server** section in the output of `docker info`. That tells us the CLI reached the
-daemon. Now find the line that starts with `IMAGE_REF=` and save it. We’ll need this light version for the rollback in
-lesson 9.
+daemon. Now find the line that starts with `IMAGE_REF=` and save it. In lesson 9, we’ll use this image to try a release
+without the theme switch.
 
 Go back to **Deploy > Container registry**. Find the tag that matches `IMAGE_TAG` in the job log. Open the tag details
 and compare the **manifest digest** with `IMAGE_DIGEST`. Do they match? Can you spot the same digest after `@` in
@@ -267,5 +276,5 @@ and compare the **manifest digest** with `IMAGE_DIGEST`. Do they match? Can you 
 Refresh the app on ports `8080` and `8081`. Both pages still look the same. In fact, we could have turned the server off
 before we started this lesson and the build would still have worked :)
 
-In the next lesson, we’ll add a dark theme. We’ll let GitLab deploy it to our test environment and decide when to send
-the same image to production.
+In the next lesson, we’ll add a button to switch between light and dark themes. We’ll let GitLab deploy it to our test
+environment and decide when to send the same image to production.
