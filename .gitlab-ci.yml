@@ -33,7 +33,8 @@ install:
 .check:
   interruptible: true
   stage: code quality
-  needs: [install]
+  needs:
+    - job: install
 
 linting:
   extends: .check

@@ -88,19 +88,22 @@ your project.
 We’ve solved one problem. But the unit tests are still last in line. Do they need anything from `linting`, `format`,
 `types` or `dead code`? Nope. All they need is the folder we saved in `install`.
 
-Add `needs: [install]` to two jobs. Leave the other three checks as they are for now.
+Add a `needs` block to `linting` and `unit tests`. List `install` as the job they both need. Leave the other three
+checks as they are for now.
 
 ```yaml
 linting:
   stage: code quality
-  needs: [install]
+  needs:
+    - job: install
   script:
     - echo "Checking $CI_COMMIT_SHORT_SHA"
     - npm run lint:check
 
 unit tests:
   stage: tests
-  needs: [install]
+  needs:
+    - job: install
   script:
     - npm run test:unit
 ```
@@ -125,14 +128,15 @@ not have access to the first runner’s cache. The job should still pass.
 All five checks can now start as soon as `install` passes. Two of them use `needs`. The other three can start because
 `code quality` comes right after `.pre`. Let’s make the dependency clear for all five jobs.
 
-Should we copy `needs: [install]` three more times? We could. But I’d like to write it once. Let’s use a template.
+Should we copy the same `needs` block three more times? We could. But I’d like to write it once. Let’s use a template.
 
 Keep the stages and the `install` job. Replace the five checks below it with this code.
 
 ```yaml
 .check:
   stage: code quality
-  needs: [install]
+  needs:
+    - job: install
 
 linting:
   extends: .check
@@ -165,8 +169,8 @@ unit tests:
 See the dot in `.check`? It makes this a _hidden job_. GitLab won’t run it. We’ll use it as a template.
 
 [`extends`](https://docs.gitlab.com/ci/yaml/#extends) lets a job reuse the settings from that template. Look at
-`unit tests`. It keeps `needs: [install]` and changes the stage to `tests`. So, will it wait for the four jobs in
-`code quality`? It won’t. Here’s what the dependencies look like now.
+`unit tests`. It inherits the `needs` block from `.check` and changes the stage to `tests`. So, will it wait for the
+four jobs in `code quality`? It won’t. Here’s what the dependencies look like now.
 
 ```text
         ┌── linting
