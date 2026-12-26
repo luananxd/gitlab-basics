@@ -39,11 +39,11 @@ const elementLocales = { en, fr, es, ar, zh, ko, de };
 const languageOptions = [
   { value: 'en', label: 'English' },
   { value: 'fr', label: 'Français' },
+  { value: 'de', label: 'Deutsch' },
   { value: 'es', label: 'Español' },
   { value: 'ar', label: 'العربية' },
   { value: 'zh', label: '中文' },
   { value: 'ko', label: '한국어' },
-  { value: 'de', label: 'Deutsch' },
 ];
 
 const elementLocale = computed(() => elementLocales[locale.value]);
