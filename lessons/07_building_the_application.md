@@ -32,7 +32,7 @@ Keep `workflow` as it is. Add `build` at the end of `stages`.
 
 ```yaml
 stages:
-  - install
+  - .pre
   - code quality
   - tests
   - build
