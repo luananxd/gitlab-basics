@@ -1,7 +1,7 @@
 :root {
-  --color-primary-100: #00695c;
-  --color-primary-dark-100: #004d40;
-  --color-accent-100: #e76f21;
+  --color-primary-100: #4caf50;
+  --color-primary-dark-100: #388e3c;
+  --color-accent-100: #ff5722;
   --color-surface-main-100: oklch(100% 0 0);
   --color-surface-main-20: oklch(100% 0 0 / 0.2);
   --color-surface-secondary-100: oklch(94.610528% 0 0); /* #ededed */

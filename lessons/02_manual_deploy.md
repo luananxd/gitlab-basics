@@ -1,5 +1,10 @@
 # Manual deployment
 
+## What will change?
+
+We’ll put Weathever on our server for the first time. We’ll use the app from `lesson_2` as it is. By the end of the
+lesson, we’ll be able to look up Berlin’s forecast on port `8080` (test) and then on port `8081` (production).
+
 ## About the project
 
 In this course we’re working with Weathever, a small weather app written in Vue.js. It gets the forecast from
@@ -10,9 +15,6 @@ temperature changes during the day.
 
 We’ll start with a classic approach. Our fathers and their fathers before them used it to deploy applications :) We’ll
 build the app once on our computer and copy the same files to the server twice. First to test, then to production.
-
-We’ll use the app from `lesson_2` as it is. Our first task is to get Weathever running on both ports. See the purple bar
-at the top of the screenshot? Remember that color :)
 
 For this lesson, a fresh Ubuntu _VPS (Virtual Private Server)_ will do. You can choose any provider you like. You’ll
 need the server’s IP address and SSH access as `root`. We’ll replace the Nginx configuration, so use a separate server
