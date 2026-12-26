@@ -183,17 +183,21 @@ folder called `.ci` in the project root and add a file called `collect-image-met
 set -eu
 
 IMAGE_DIGEST=$(jq -er '."containerimage.digest"' image.json)
-printf 'IMAGE_REF=%s@%s\n' "$CI_REGISTRY_IMAGE" "$IMAGE_DIGEST" > build.env
+printf 'IMAGE_DIGEST=%s\n' "$IMAGE_DIGEST" > build.env
+printf 'IMAGE_TAG=%s\n' "$CI_COMMIT_SHA" >> build.env
+printf 'IMAGE_REF=%s@%s\n' "$CI_REGISTRY_IMAGE" "$IMAGE_DIGEST" >> build.env
 cat build.env
 ```
 
 The field we need is called `containerimage.digest`. We put quotes around it because the dot is part of the name. With
 `-e`, `jq` fails if the field is missing. With `-r`, it prints the value without quotes.
 
-The script stops if a command fails or a variable is missing. It joins the registry path and the digest with `@` and
-prints the result in the job log. Here’s what the line in `build.env` looks like with a shorter digest.
+The first `printf` writes the digest to `build.env`. The next two use `>>` to add the tag and the full image reference
+to the same file. Then `cat` prints all three lines in the job log. I’ve shortened the digest and the commit ID here.
 
 ```text
+IMAGE_DIGEST=sha256:8c4a...
+IMAGE_TAG=7b2f3c1a...
 IMAGE_REF=registry.gitlab.com/alex/weathever@sha256:8c4a...
 ```
 
@@ -235,9 +239,10 @@ build image:
     expire_in: 14 days
 ```
 
-In lesson 6, we passed a whole folder to the checks. This time, we only need one line. GitLab reads the
-[_dotenv report_](https://docs.gitlab.com/ci/variables/dotenv_variables/) and makes `$IMAGE_REF` available to the jobs
-that download this artifact. In the next lesson, both deploy jobs will use it to run `docker pull "$IMAGE_REF"`.
+In lesson 6, we passed a whole folder to the checks. This time, we’re passing three variables. GitLab reads `build.env`
+as a [_dotenv report_](https://docs.gitlab.com/ci/variables/dotenv_variables/). Jobs that download this artifact can use
+`$IMAGE_DIGEST`, `$IMAGE_TAG` and `$IMAGE_REF`. In the next lesson, both deploy jobs will run
+`docker pull "$IMAGE_REF"`.
 
 ## Try both branches
 
@@ -253,8 +258,9 @@ Open `build image`. Look for the **Server** section in the output of `docker inf
 daemon. Now find the line that starts with `IMAGE_REF=` and save it. We’ll need this light version for the rollback in
 lesson 9.
 
-Go back to **Deploy > Container registry**. Open the image and find the tag that matches the full commit ID. Open the
-tag details and compare the **manifest digest** with the part after `@` in the job log. Do they match?
+Go back to **Deploy > Container registry**. Find the tag that matches `IMAGE_TAG` in the job log. Open the tag details
+and compare the **manifest digest** with `IMAGE_DIGEST`. Do they match? Can you spot the same digest after `@` in
+`IMAGE_REF`?
 
 ## Conclusion
 
