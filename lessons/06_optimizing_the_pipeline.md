@@ -1,38 +1,37 @@
 # Optimizing the pipeline
 
-Remember the [last pipeline](05_the_first_pipeline.md)? Our four code quality checks could run in parallel, but the unit
-tests had to wait for all four. And we installed the same dependencies five times.
+Remember the [last pipeline](05_the_first_pipeline.md)? Four checks could run in parallel, but the unit tests had to
+wait for all four. And we installed the same dependencies five times.
 
-Can we install the dependencies once and start all five checks together? Let’s try :)
+Can we install them once and start all five checks together? Let’s try :)
 
-Keep working on `feature/checks` and open `.gitlab-ci.yml`. If you skipped the last lesson, start with the code from
-`lesson_5`. You can find the finished version in `lesson_6`.
+Open `.gitlab-ci.yml` on `feature/checks`. If you skipped the last lesson, start with the code from `lesson_5`. You can
+find the finished version in `lesson_6`.
 
-In GitLab, open **Build > Pipelines** and find your last pipeline. Keep it open in a separate tab. We’ll compare the two
-versions in a minute.
+In GitLab, open **Build > Pipelines**. Keep the last pipeline open in a separate tab. We’ll compare it with the new one
+later.
 
 ## What should we save?
 
-Let’s say the `linting` job has just finished. It installed everything we need. Can the next job use its `node_modules`
-folder?
+The `linting` job runs `npm ci`. So why do we run it again in `unit tests`?
 
-Well, where is that folder? It was in the container we used for `linting`. The next job gets a fresh container. We need
-to save the folder before the first job finishes.
+Each job runs in its own container. The tests can’t see the `node_modules` folder in the linter’s container. Let’s
+install the dependencies in a separate job and share that folder with all five checks.
 
-GitLab gives us two ways to save files. We’ll use both for different things.
+And what about the next push? Do we need to download the same packages again? We can save those too :)
 
-| What do we want to do?                                        | What do we save?                                 | How?                                                               |
-| ------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
-| Avoid downloading the same packages on the next push          | The packages npm downloaded into `.npm/`         | A [_cache_](https://docs.gitlab.com/ci/caching/)                   |
-| Install dependencies once and share them with the five checks | The `node_modules/` folder that `npm ci` created | A [_job artifact_](https://docs.gitlab.com/ci/jobs/job_artifacts/) |
+| What do we save?           | Where?                                                             | Who uses it?                     |
+| -------------------------- | ------------------------------------------------------------------ | -------------------------------- |
+| The packages npm downloads | A [_cache_](https://docs.gitlab.com/ci/caching/) for `.npm/`       | npm on the next run              |
+| The `node_modules/` folder | A [_job artifact_](https://docs.gitlab.com/ci/jobs/job_artifacts/) | All five checks in this pipeline |
 
-What if the cache is empty? npm downloads the packages it needs. What if we forget to pass `node_modules` to the linter?
-It won’t have ESLint to run.
+If the cache is empty, npm can download the packages again. The checks need the artifact because they won’t run `npm ci`
+anymore.
 
 ## Install the dependencies once
 
-Let’s give `npm ci` its own job. Keep `workflow` and all five checks. Replace the `default` and `stages` blocks with the
-following code. It also adds a new job called `install`.
+Keep `workflow` and all five checks. Replace `default` and `stages` with the code below. It also adds a new job called
+`install`.
 
 ```yaml
 default:
@@ -61,35 +60,34 @@ install:
 
 We put `install` in `.pre`, a built-in stage that runs before `code quality`.
 
-Notice what’s missing from `default`? We removed `before_script`. If we kept it, every job would still run `npm ci`.
-Even `install` would run it twice :)
+We removed `before_script` from `default`. Why? It runs before every job’s script. If we leave it there, even `install`
+runs `npm ci` twice :)
 
-- `--cache .npm` tells npm to keep its cache in the project folder so the runner can save it.
-- `--prefer-offline` tells npm to use what it already has and download anything that’s missing.
-- `cache.key.files` tells GitLab to use the contents of `package-lock.json` to make the _cache key_. Change the lock
-  file and you get a new key.
-- `artifacts.paths` tells the runner to upload `node_modules/` when `install` succeeds. We set the artifact’s expiration
-  time to one hour.
+Let’s look at the new job.
 
-By default, jobs in later stages download the artifacts from earlier stages. All five checks can now use the same
-`node_modules` folder. We’ll use the same Node.js image and CPU architecture for all six jobs because some packages
-depend on the system where we installed them.
+- `--cache .npm` puts the npm cache in the project folder. This way, the runner can save it.
+- `--prefer-offline` tells npm to use the packages in the cache and download any missing ones.
+- We list `package-lock.json` under `cache.key.files`. GitLab uses its contents to create a _cache key_. If the file
+  changes, we get a new key.
+- `artifacts.paths` lists the files and folders to upload. Here we save `node_modules/` and set `expire_in` to one hour.
 
-Push the change to `feature/checks` and open the new pipeline. Look for `npm ci` in the `install` log. Now open
-`linting`. You should see the runner download the artifact from `install` before it runs the linter. How many times did
-we run `npm ci`? Just once.
+By default, jobs in later stages download the artifacts from earlier stages. So each check gets a copy of
+`node_modules/`.
 
-If `install` fails while uploading the artifact, look for `413 Request Entity Too Large` in the log. The archive may be
-bigger than the [artifact size limit](https://docs.gitlab.com/ci/jobs/job_artifacts/#set-the-maximum-artifacts-size) for
-your project.
+Some packages depend on the operating system and CPU. Use the same Node.js image and CPU architecture for all six jobs.
+
+Push the change to `feature/checks` and open the new pipeline. Look for `npm ci` in the `install` log. Now open the
+`linting` log. Can you see where the runner downloads the artifact from `install`?
+
+If you see `413 Request Entity Too Large` in the `install` log, the archive may be too big. Check your project’s
+[artifact size limit](https://docs.gitlab.com/ci/jobs/job_artifacts/#set-the-maximum-artifacts-size).
 
 ## What do the tests need?
 
-We’ve solved one problem. But the unit tests are still last in line. Do they need anything from `linting`, `format`,
-`types` or `dead code`? Nope. All they need is the folder we saved in `install`.
+We now run `npm ci` just once. But the unit tests still wait for `linting`, `format`, `types` and `dead code`. Do they
+use anything from those jobs? Nope. They only need `node_modules/` from `install`.
 
-Add a `needs` block to `linting` and `unit tests`. List `install` as the job they both need. Leave the other three
-checks as they are for now.
+Add a `needs` block to `linting` and `unit tests`. Leave the other three checks as they are for now.
 
 ```yaml
 linting:
@@ -108,27 +106,26 @@ unit tests:
     - npm run test:unit
 ```
 
-With [`needs`](https://docs.gitlab.com/ci/yaml/#needs), we tell GitLab exactly which jobs to wait for. As soon as
-`install` passes, both jobs can start. For `linting`, the timing stays the same. For `unit tests`, we’ve just removed
-the wait for all four jobs in `code quality`. By default, a job with `needs` downloads artifacts only from the jobs in
-its list.
+[`needs`](https://docs.gitlab.com/ci/yaml/#needs) tells GitLab which jobs to wait for. Both jobs list only `install`. By
+default, they download artifacts only from the jobs on that list.
+
+The `linting` job could already start right after `install`. Now `unit tests` can start at the same time.
 
 Push your changes and open the new pipeline. Select **Job dependencies**, then **Show dependencies**. Follow the lines
-from `install` to `linting` and `unit tests`. Compare this with the pipeline from lesson 5. Which jobs can still hold up
-the tests?
+from `install` to `linting` and `unit tests`. Compare the graph with the one from lesson 5. Do the unit tests still have
+to wait for the linter?
 
-If one job is waiting for a runner, check the graph first. The jobs can run _in parallel_, but if your runner can only
-run one job at a time, one of them will have to wait.
+Both jobs can run _in parallel_. If one still has to wait, check how many jobs your runner can run at once.
 
-While you’re here, open the `install` log. Did the runner restore the cache? Even with the same key, another runner may
-not have access to the first runner’s cache. The job should still pass.
+Now open the `install` log. Did the runner find the cache? If a different runner picked up the job, it may not have
+access to the same cache. That’s OK. npm can download the packages again.
 
 ## Share the settings with `extends`
 
-All five checks can now start as soon as `install` passes. Two of them use `needs`. The other three can start because
-`code quality` comes right after `.pre`. Let’s make the dependency clear for all five jobs.
+All five checks can now start right after `install`. Two use `needs`. The other three run in `code quality`, the first
+stage after `.pre`.
 
-Should we copy the same `needs` block three more times? We could. But I’d like to write it once. Let’s use a template.
+Let’s give all five jobs the same `needs` block. Do we have to copy it three more times? Nope :) We can use a template.
 
 Keep the stages and the `install` job. Replace the five checks below it with this code.
 
@@ -168,9 +165,10 @@ unit tests:
 
 See the dot in `.check`? It makes this a _hidden job_. GitLab won’t run it. We’ll use it as a template.
 
-[`extends`](https://docs.gitlab.com/ci/yaml/#extends) lets a job reuse the settings from that template. Look at
-`unit tests`. It inherits the `needs` block from `.check` and changes the stage to `tests`. So, will it wait for the
-four jobs in `code quality`? It won’t. Here’s what the dependencies look like now.
+With [`extends`](https://docs.gitlab.com/ci/yaml/#extends), each check gets the settings from `.check`. Look at
+`unit tests`. It uses the same `needs` block as the other checks, but sets its own stage, `tests`.
+
+Which job do all five checks wait for? Just `install`.
 
 ```text
         ┌── linting
@@ -180,14 +178,15 @@ install ├── types
         └── unit tests
 ```
 
-## What if I push again?
+## Cancel an old pipeline
 
-This happens to me all the time. I push my changes, spot a typo and push a fix a minute later. Do I still need the first
-pipeline to finish?
+A pipeline is running on `feature/checks`. Someone pushes a new commit to the same branch. Now we have two pipelines.
 
-In **Settings > CI/CD > General pipelines**, check that
+Do we need both? If we only want the results for the latest commit, we can ask GitLab to cancel the first pipeline.
+
+Open **Settings > CI/CD > General pipelines**. Make sure
 [**Auto-cancel redundant pipelines**](https://docs.gitlab.com/ci/pipelines/settings/#auto-cancel-redundant-pipelines) is
-on. Add `auto_cancel` to the existing `workflow` block. Keep the rules from the last lesson.
+on. Add `auto_cancel` to `workflow` and keep the rules from the last lesson.
 
 ```yaml
 workflow:
@@ -205,21 +204,26 @@ Which jobs can we safely stop? Add this line to both `install` and `.check`, at 
 interruptible: true
 ```
 
-All five checks inherit this setting from `.check`. When a new commit starts another pipeline on the same branch, GitLab
-can [cancel these jobs](https://docs.gitlab.com/ci/yaml/#interruptible) in the older pipeline. Why didn’t we put this in
-`default`? Imagine stopping a deployment halfway through!
+All five checks get this setting from `.check`. GitLab can now
+[cancel the jobs](https://docs.gitlab.com/ci/yaml/#interruptible) in the first pipeline when the second one starts.
 
-Let’s try it. Push the changes to `feature/checks`. As soon as `install` starts, push another commit to the same branch.
-An empty commit will do :)
+Why leave this out of `default`? We can safely stop a test. But if we stop a deployment right after we remove the old
+container, the app goes offline.
 
-Open **Build > Pipelines**. The older pipeline should be canceled and the new one should run all five checks. If the
-first one had already finished, there was nothing left to cancel. Open **Job dependencies** in the new pipeline. Can you
-trace all five checks back to `install`?
+Let’s test the new setting. Push the changes to `feature/checks`. When `install` starts, push another commit to the same
+branch. An empty commit will do :)
+
+Open **Build > Pipelines**. The first pipeline should be canceled. If it finished before the second one started, there
+was nothing left to cancel.
+
+Open **Job dependencies** in the new pipeline. Do you see all five checks connected to `install`?
 
 ## Conclusion
 
-Compare the last pipeline with the one from lesson 5. We added a job and still might finish sooner. Did we? Check how
-long each pipeline took. Uploading and downloading `node_modules` takes time too, especially if the folder is big.
+We added a job. Did the pipeline get faster? Compare the run times of the new pipeline and the one from lesson 5.
+
+We now install the dependencies once. All five checks can run in parallel. But sharing `node_modules/` takes time too.
+The runner uploads it once and each check downloads a copy.
 
 Remember our `release/` branches? In the next lesson, we’ll build a Docker image when we push to one of them and save it
 in the GitLab Container Registry.
