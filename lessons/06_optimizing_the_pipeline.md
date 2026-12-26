@@ -73,16 +73,11 @@ Even `install` would run it twice :)
 
 By default, jobs in later stages download the artifacts from earlier stages. All five checks can now use the same
 `node_modules` folder. We’ll use the same Node.js image and CPU architecture for all six jobs because some packages
-depend on the system where we installed them. I’ll use `origin` for my fork.
+depend on the system where we installed them.
 
-```sh
-git add .gitlab-ci.yml
-git commit -m "Install dependencies once per pipeline"
-git push -u origin feature/checks
-```
-
-Open the new pipeline. Look for `npm ci` in the `install` log. Now open `linting`. You should see the runner download
-the artifact from `install` before it runs the linter. How many times did we run `npm ci`? Just once.
+Push the change to `feature/checks` and open the new pipeline. Look for `npm ci` in the `install` log. Now open
+`linting`. You should see the runner download the artifact from `install` before it runs the linter. How many times did
+we run `npm ci`? Just once.
 
 If `install` fails while uploading the artifact, look for `413 Request Entity Too Large` in the log. The archive may be
 bigger than the [artifact size limit](https://docs.gitlab.com/ci/jobs/job_artifacts/#set-the-maximum-artifacts-size) for
@@ -115,14 +110,9 @@ With [`needs`](https://docs.gitlab.com/ci/yaml/#needs), we tell GitLab exactly w
 the wait for all four jobs in `code quality`. By default, a job with `needs` downloads artifacts only from the jobs in
 its list.
 
-```sh
-git add .gitlab-ci.yml
-git commit -m "Let unit tests start as soon as dependencies are ready"
-git push
-```
-
-Open the pipeline and select **Job dependencies**, then **Show dependencies**. Follow the lines from `install` to
-`linting` and `unit tests`. Compare this with the pipeline from lesson 5. Which jobs can still hold up the tests?
+Push your changes and open the new pipeline. Select **Job dependencies**, then **Show dependencies**. Follow the lines
+from `install` to `linting` and `unit tests`. Compare this with the pipeline from lesson 5. Which jobs can still hold up
+the tests?
 
 If one job is waiting for a runner, check the graph first. The jobs can run _in parallel_, but if your runner can only
 run one job at a time, one of them will have to wait.
@@ -215,19 +205,8 @@ All five checks inherit this setting from `.check`. When a new commit starts ano
 can [cancel these jobs](https://docs.gitlab.com/ci/yaml/#interruptible) in the older pipeline. Why didn’t we put this in
 `default`? Imagine stopping a deployment halfway through!
 
-```sh
-git add .gitlab-ci.yml
-git commit -m "Run all checks in parallel and cancel outdated checks"
-git push
-```
-
-Want to try it? Wait until `install` starts, then push an _empty commit_ to the same branch. This gives us a new commit
-ID without changing any files.
-
-```sh
-git commit --allow-empty -m "Try automatic cancellation"
-git push
-```
+Let’s try it. Push the changes to `feature/checks`. As soon as `install` starts, push another commit to the same branch.
+An empty commit will do :)
 
 Open **Build > Pipelines**. The older pipeline should be canceled and the new one should run all five checks. If the
 first one had already finished, there was nothing left to cancel. Open **Job dependencies** in the new pipeline. Can you
