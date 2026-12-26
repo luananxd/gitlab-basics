@@ -1,0 +1,43 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^feature\/.+$/'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^release\/.+$/'
+    - when: never
+
+default:
+  image: node:24-alpine
+  before_script:
+    - npm ci
+
+stages:
+  - lint
+  - formatting
+  - types
+  - dead code
+  - tests
+
+linting:
+  stage: lint
+  script:
+    - echo "Checking $CI_COMMIT_SHORT_SHA"
+    - npm run lint:check
+
+format:
+  stage: formatting
+  script:
+    - npm run format:check
+
+types:
+  stage: types
+  script:
+    - npm run types
+
+dead code:
+  stage: dead code
+  script:
+    - npm run dead-code:check
+
+unit tests:
+  stage: tests
+  script:
+    - npm run test:unit

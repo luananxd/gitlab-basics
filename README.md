@@ -1,6 +1,6 @@
 # GitLab CI/CD Basics
 
-[Lesson 4 — Deploy with a Makefile](lessons/04_automating_deployment_with_make.md)
+[Lesson 5 — The first pipeline](lessons/05_the_first_pipeline.md)
 
 ![Application main page](./assets/app_preview.png)
 
