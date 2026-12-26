@@ -1,5 +1,13 @@
 # The first pipeline
 
+## What will change?
+
+We’ll add `.gitlab-ci.yml` to the project. By the end of the lesson, a push to `feature/checks` will give us a pipeline
+with two stages in **Build > Pipelines**. Look for four jobs under `code quality` and one under `tests`. Both copies of
+Weathever will stay as they are.
+
+## From the Makefile to a pipeline
+
 Let’s say someone spots a typo in the German forecast. We fix one word, push the change and open GitLab. There’s our
 commit. But there’s no sign of the checks we put in the [Makefile](04_automating_deployment_with_make.md).
 
@@ -8,8 +16,6 @@ for us. Either way, someone has to start it.
 
 We could put a sticky note on the monitor :) Or we could ask GitLab to run the checks on every push and show the results
 right next to the commit.
-
-## From the Makefile to a pipeline
 
 Let’s start with the commands in our [Makefile](../Makefile). When `make code_quality` fails, we have to read the output
 to see which check failed. In GitLab, we can give each check its own _job_.
@@ -56,8 +62,8 @@ what will `echo "Branch $CI_COMMIT_BRANCH"` print?
 
 ## Run the linter
 
-In your fork, start with the code from `lesson_4` and work on `feature/checks`. You can find the finished pipeline in
-`lesson_5`.
+In your fork, start `feature/checks` from the code you deployed in [lesson 4](04_automating_deployment_with_make.md),
+including the new colors. You can find the finished pipeline in `lesson_5`.
 
 Create `.gitlab-ci.yml` in the project root, next to the Makefile. GitLab reads this file to find out which jobs to run.
 We’ll write it in _YAML_. Use spaces for indentation. We can leave the tabs in the Makefile :)

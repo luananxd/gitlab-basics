@@ -1,5 +1,12 @@
 # Containerizing the application
 
+## What will change?
+
+Let’s teach Weathever German :) Open the language menu on the server before we start. After we deploy the Docker image,
+we’ll see a new option, **Deutsch**. Choose it and the heading above the chart will read **Stündliche Vorhersage**.
+
+## Why use Docker?
+
 Imagine we remove an old icon from Weathever and [deploy the app by hand](02_manual_deploy.md) again. The icon is gone
 from `dist/`, but there it is on the server, right where we left it :)
 
@@ -18,11 +25,9 @@ the server. Docker will help us do that.
 project root. The `lesson_3` branch already has the final [Dockerfile](../Dockerfile). We’ll start with a simpler
 version.
 
-It’s hard to tell two versions of the same app apart just by looking at the forecast. So for this release, we’ll change
-the purple bar at the top of the page to teal. Keep the old app open in a tab so we can compare them later.
-
-The new colors are already in [`tokens.css`](../src/assets/styles/tokens.css) on this branch. Look for
-`--color-primary-100`. Its value should be `#00695c`.
+The [German translations](../src/locale/de.json) are ready on `lesson_3`. Look for **Deutsch** in `languageOptions` in
+[`WeatherSettings.vue`](../src/components/weather/WeatherSettings.vue). Keep the old app open in a tab so we can compare
+the menus.
 
 A _Dockerfile_ tells Docker how to build an _image_. Think of it as a package with our app and everything it needs to
 run. When we run the app, Docker gives it its own space. We call it a _container_. How many images do we need for two
@@ -85,8 +90,8 @@ background.
 Why do we have two ports here? Open [the app](http://127.0.0.1:8081) and search for a city. Your browser sends a request
 to port `8081` on your computer. Docker sends it to port `4173` inside the container. That’s where Vite Preview runs.
 
-Compare the two tabs. The bar should be teal on your computer and purple on the server. Let’s stop the container so we
-can use port `8081` again.
+Compare the two language menus. Can you choose **Deutsch** on your computer? The server should still have the old list.
+Let’s stop the container so we can use port `8081` again.
 
 ```sh
 docker stop preview
@@ -207,8 +212,9 @@ systemctl stop nginx
 docker run -d --restart unless-stopped --name testing -p 8080:80 weathever:1
 ```
 
-Open `http://<YOUR_SERVER_IP>:8080` in a new tab. Is the bar teal? Search for Berlin and check the forecast. If you
-still see purple after a refresh, check which image `testing` uses before you go on.
+Open `http://<YOUR_SERVER_IP>:8080` in a new tab. Choose **Deutsch** and search for Berlin. Do you see **Stündliche
+Vorhersage** above the chart? If **Deutsch** is missing after a refresh, check which image `testing` uses before you go
+on.
 
 Everything looks good? Let’s use the **same image** for production.
 
@@ -218,7 +224,8 @@ docker ps
 ```
 
 Look at the output of `docker ps`. You should see two containers, `testing` and `production`. Both use `weathever:1`.
-Refresh `http://<YOUR_SERVER_IP>:8081`. The bar should turn teal here too. Search for the same city.
+Refresh `http://<YOUR_SERVER_IP>:8081`. Choose **Deutsch** and search for Berlin again. Do you see the same German
+heading in both tabs?
 
 If both environments work, disable the old Nginx service. This way it won’t start again when the server restarts.
 
