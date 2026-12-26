@@ -12,8 +12,8 @@ server. Let’s do that with Docker!
 ## Our first Docker image
 
 **On your computer**, [install Docker](https://docs.docker.com/get-started/get-docker/) and open a terminal in the
-project root. If you’re using the course repo, run `git switch lesson_3`. This branch already has the final
-[Dockerfile](../Dockerfile). We’ll start with a simpler version.
+project root. The `lesson_3` branch already has the final [Dockerfile](../Dockerfile). We’ll start with a simpler
+version.
 
 Remember the purple bar at the top of the page? Let’s change it to teal. I’ve already changed the colors in
 [`tokens.css`](../src/assets/styles/tokens.css) on this branch. Find `--color-primary-100` and check its value. It
