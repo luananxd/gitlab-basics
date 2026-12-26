@@ -1,12 +1,12 @@
 # Optimizing the pipeline
 
-Remember the [last pipeline](05_the_first_pipeline.md)? We ran five checks and installed the same dependencies five
-times. If the formatting check failed, we didn’t even get to the unit tests.
+Remember the [last pipeline](05_the_first_pipeline.md)? Our four code quality checks could run in parallel, but the unit
+tests had to wait for all four. And we installed the same dependencies five times.
 
 Can we install the dependencies once and start all five checks together? Let’s try :)
 
-**On your computer**, run `git switch feature/checks` and open `.gitlab-ci.yml`. If you skipped the last lesson, run
-`git switch lesson_5` and then `git switch -c feature/checks` instead. You can find the finished version in `lesson_6`.
+Keep working on `feature/checks` and open `.gitlab-ci.yml`. If you skipped the last lesson, start with the code from
+`lesson_5`. You can find the finished version in `lesson_6`.
 
 In GitLab, open **Build > Pipelines** and find your last pipeline. Keep it open in a separate tab. We’ll compare the two
 versions in a minute.
@@ -40,10 +40,7 @@ default:
 
 stages:
   - .pre
-  - lint
-  - formatting
-  - types
-  - dead code
+  - code quality
   - tests
 
 install:
@@ -62,6 +59,8 @@ install:
     expire_in: 1 hour
 ```
 
+We put `install` in `.pre`, a built-in stage that runs before `code quality`.
+
 Notice what’s missing from `default`? We removed `before_script`. If we kept it, every job would still run `npm ci`.
 Even `install` would run it twice :)
 
@@ -74,7 +73,7 @@ Even `install` would run it twice :)
 
 By default, jobs in later stages download the artifacts from earlier stages. All five checks can now use the same
 `node_modules` folder. We’ll use the same Node.js image and CPU architecture for all six jobs because some packages
-depend on the system where we installed them. Just like last time, I’ll use `origin` for my fork.
+depend on the system where we installed them. I’ll use `origin` for my fork.
 
 ```sh
 git add .gitlab-ci.yml
@@ -98,7 +97,7 @@ Add `needs: [install]` to two jobs. Leave the other three checks as they are for
 
 ```yaml
 linting:
-  stage: lint
+  stage: code quality
   needs: [install]
   script:
     - echo "Checking $CI_COMMIT_SHORT_SHA"
@@ -112,8 +111,9 @@ unit tests:
 ```
 
 With [`needs`](https://docs.gitlab.com/ci/yaml/#needs), we tell GitLab exactly which jobs to wait for. As soon as
-`install` passes, both jobs can start. They’re still in different stages. A job with `needs` downloads artifacts only
-from the jobs in its list by default.
+`install` passes, both jobs can start. For `linting`, the timing stays the same. For `unit tests`, we’ve just removed
+the wait for all four jobs in `code quality`. By default, a job with `needs` downloads artifacts only from the jobs in
+its list.
 
 ```sh
 git add .gitlab-ci.yml
@@ -130,21 +130,14 @@ run one job at a time, one of them will have to wait.
 While you’re here, open the `install` log. Did the runner restore the cache? Even with the same key, another runner may
 not have access to the first runner’s cache. The job should still pass.
 
-## Run all five checks in parallel
+## Share the settings with `extends`
 
-Should we copy `needs: [install]` three more times? We could. But I’d like to write it once and use it in all five
-checks. Can we put `needs` in `default`? GitLab doesn’t support it there. Let’s try a template.
+All five checks can now start as soon as `install` passes. Two of them use `needs`. The other three can start because
+`code quality` comes right after `.pre`. Let’s make the dependency clear for all five jobs.
 
-Replace the `stages` block with these three stages.
+Should we copy `needs: [install]` three more times? We could. But I’d like to write it once. Let’s use a template.
 
-```yaml
-stages:
-  - .pre
-  - code quality
-  - tests
-```
-
-Keep `install` and replace the five checks below it with this code.
+Keep the stages and the `install` job. Replace the five checks below it with this code.
 
 ```yaml
 .check:
