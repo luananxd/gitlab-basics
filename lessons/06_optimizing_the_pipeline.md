@@ -1,5 +1,12 @@
 # Optimizing the pipeline
 
+## What will change?
+
+We’ll add a stage called `install` before `code quality` and `tests`. By the end of the lesson, the graph in GitLab will
+show all five checks depending on one `install` job. We’ll run `npm ci` just once per pipeline.
+
+## Where does the time go?
+
 Open **Build > Pipelines** and find the [pipeline we built](05_the_first_pipeline.md). Look for `npm ci` in the
 `linting` log. Now open the `unit tests` log. There it is again :)
 
@@ -39,12 +46,12 @@ default:
   image: node:24-alpine
 
 stages:
-  - .pre
+  - install
   - code quality
   - tests
 
 install:
-  stage: .pre
+  stage: install
   script:
     - npm ci --cache .npm --prefer-offline
   cache:
@@ -59,8 +66,8 @@ install:
     expire_in: 1 hour
 ```
 
-The new job runs in `.pre`, a built-in stage that comes before `code quality`. We also removed `before_script` from
-`default`. If we leave it there, every check still installs the dependencies, and `install` does it twice :)
+The stage and its only job share the name `install`. We put the stage before `code quality` and removed `before_script`
+from `default`. If we leave it there, every check still installs the dependencies, and `install` does it twice :)
 
 Let’s follow the first run. The runner starts a fresh container and runs `npm ci`. We’ve added two options to the
 command.
@@ -128,7 +135,7 @@ cache. A different runner may not have access to it. In that case, npm simply do
 ## Share the settings with `extends`
 
 All five checks can now start right after `install`. Two of them use `needs`. The other three run in `code quality`, the
-first stage after `.pre`.
+first stage after `install`.
 
 It would be easier to read the file if all five jobs used the same `needs` block. We could copy it three more times, but
 we’ve done enough copying for one lesson :) Let’s put it in a template.

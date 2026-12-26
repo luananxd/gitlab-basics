@@ -1,16 +1,23 @@
 # Deploy with a Makefile
 
-Weathever now speaks German. At least it does on our computer :)
+## What will change?
 
-The [translations](../src/locale/de.json) are ready on the `lesson_4` branch. Open the language menu on ports `8080` and
-`8081`. You won’t find **Deutsch** on either list yet. Both containers on the server still run the version we
-[deployed with Docker](03_containerizing_the_application.md). Leave them running for now.
+We’ll change Weathever’s primary color from purple to green. Keep test (`8080`) and production (`8081`) open in two
+tabs. After `make deploy_test`, only the header in test should turn green. After `make deploy_prod`, both headers should
+be green.
 
-To get that one new option into the menu, we need to run the checks, build the image, save it to a file, copy it to the
-server and start a new container. And we’ll do it all again for the next change.
+Open [`tokens.css`](../src/assets/styles/tokens.css) on `lesson_4`. You’ll find these three colors from the
+[Green and Deep Orange palette](https://www.materialpalette.com/green/deep-orange) in `:root`.
 
-I’d like to type `make deploy_test`, check the app in my browser and then type `make deploy_prod`. Let’s put the rest of
-the commands in a Makefile.
+```css
+--color-primary-100: #4caf50;
+--color-primary-dark-100: #388e3c;
+--color-accent-100: #ff5722;
+```
+
+Three lines of CSS. How many commands did we run to [deploy the last change](03_containerizing_the_application.md)? We
+had to run the checks, build the image, save it to a file, copy it to the server and start a new container. Let’s put
+those commands in a Makefile.
 
 ## Our first target
 
@@ -169,9 +176,8 @@ Ready? Remove `-n` and keep any settings you changed. I’ll use the defaults.
 make deploy_test
 ```
 
-Refresh `http://<YOUR_SERVER_IP>:8080`, choose **Deutsch** and search for Berlin. The heading above the chart should now
-say **Stündliche Vorhersage**. Refresh `http://<YOUR_SERVER_IP>:8081` too. Is **Deutsch** in the list there? It
-shouldn’t be. We’ve only updated test.
+Refresh `http://<YOUR_SERVER_IP>:8080` and `http://<YOUR_SERVER_IP>:8081`. Which header is green? Production should
+still be purple. Search for Berlin in test and look at the chart. The temperature line should be orange.
 
 If something went wrong, run `ssh whethever "docker logs testing"` with your SSH alias. Fix the problem and run
 `make deploy_test` again.
@@ -214,8 +220,8 @@ used `SERVER=my_server` for test, use it here too.
 make deploy_prod
 ```
 
-Refresh `http://<YOUR_SERVER_IP>:8081` and choose **Deutsch**. Do you see **Stündliche Vorhersage** in both tabs now?
-Want to check that both containers use the same image? Run this command with your SSH alias.
+Refresh `http://<YOUR_SERVER_IP>:8081`. Do you see the green header in both tabs now? Want to check that both containers
+use the same image? Run this command with your SSH alias.
 
 ```sh
 ssh whethever 'docker container inspect --format "{{.Image}}" testing production'
