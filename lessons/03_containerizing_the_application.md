@@ -1,13 +1,16 @@
 # Containerizing the application
 
-Remember my question from the [last lesson](02_manual_deploy.md)? If I delete a file from the project and run `scp`
-again, will `scp` delete it from the server too?
+Imagine we remove an old icon from Weathever and [deploy the app by hand](02_manual_deploy.md) again. The icon is gone
+from `dist/`, but there it is on the server, right where we left it :)
 
-Nope :) Let’s say I delete an icon. It’s gone from the next build, but the old file is still on the server. And if I
-change the Nginx config, I have to copy that file too.
+The first time we ran `scp`, it copied the icon along with the rest of the app. The second time, there was no icon to
+copy. And `scp` had no reason to delete the old one.
 
-What if we could put the app and the Nginx config in one package? We could test it on our computer and send it to the
-server. Let’s do that with Docker!
+We also have a separate Nginx config on the server. If a new version of the app needs a change there, we have to update
+that file too.
+
+Let’s put the app and its Nginx config in one package. We’ll try it on our computer first, then send the same package to
+the server. Docker will help us do that.
 
 ## Our first Docker image
 
@@ -15,9 +18,11 @@ server. Let’s do that with Docker!
 project root. The `lesson_3` branch already has the final [Dockerfile](../Dockerfile). We’ll start with a simpler
 version.
 
-Remember the purple bar at the top of the page? Let’s change it to teal. I’ve already changed the colors in
-[`tokens.css`](../src/assets/styles/tokens.css) on this branch. Find `--color-primary-100` and check its value. It
-should be `#00695c`. Keep the old app open in a tab so we can compare the two versions.
+It’s hard to tell two versions of the same app apart just by looking at the forecast. So for this release, we’ll change
+the purple bar at the top of the page to teal. Keep the old app open in a tab so we can compare them later.
+
+The new colors are already in [`tokens.css`](../src/assets/styles/tokens.css) on this branch. Look for
+`--color-primary-100`. Its value should be `#00695c`.
 
 A _Dockerfile_ tells Docker how to build an _image_. Think of it as a package with our app and everything it needs to
 run. When we run the app, Docker gives it its own space. We call it a _container_. How many images do we need for two
@@ -56,7 +61,7 @@ CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0"]
 
 Why two dots in `COPY . .`? The first one means “copy from our project folder”. The second means “copy to
 `/usr/src/app`”. Docker runs `npm run build` when it builds the image. Later, when we start a container, Docker runs the
-command in `CMD`. Remember Vite Preview from our tests? We’ll use it again.
+command in `CMD`. In our case, that’s the same Vite Preview server we used for the browser tests.
 
 Wait a second. Does `COPY . .` copy `node_modules` from my computer too?
 
@@ -92,8 +97,8 @@ there :)
 
 ## Run Nginx inside the container
 
-We need Node.js and npm to build the app. But remember what we sent to the server last time? Just the files from
-`dist/`. So why send Node.js and npm too?
+Our first container works, but it has a lot of tools we only needed during the build. Once `npm run build` finishes, the
+whole app is in `dist/`. Nginx can serve those files on its own, just as it did in lesson 2.
 
 Let’s split the build into two stages. Docker calls this a
 [_multi-stage build_](https://docs.docker.com/build/building/multi-stage/). Replace the code in `Dockerfile` with this
@@ -175,8 +180,8 @@ scp weathever.tar whethever:~/images/
 ssh whethever
 ```
 
-Yes, we’re still using `scp` :) This time we send just one file, `weathever.tar`. Remember that old icon? It’s still on
-the server. But once we start the container, Nginx will only see the files inside it.
+Yes, we’re still using `scp` :) This time we send just one file, `weathever.tar`. That old icon can stay on the server.
+Nginx inside our container will serve the files we put in the image.
 
 **On the server**, [install Docker Engine](https://docs.docker.com/engine/install/) if you haven’t done that yet. We’re
 logged in as `root`, just like last time. The first command loads our image. The second checks the Nginx config inside a
