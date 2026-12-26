@@ -7,6 +7,7 @@ export const LOCALE_TO_DATE_FORMAT: Record<Language, string> = {
   ar: 'ar',
   zh: 'zh-CN',
   ko: 'ko-KR',
+  de: 'de-DE',
 };
 
-export const SUPPORTED_LANGUAGES: Language[] = ['en', 'fr', 'es', 'ar', 'zh', 'ko'];
+export const SUPPORTED_LANGUAGES: Language[] = ['en', 'fr', 'es', 'ar', 'zh', 'ko', 'de'];

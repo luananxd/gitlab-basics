@@ -15,6 +15,10 @@ server. Let’s do that with Docker!
 project root. If you’re using the course repo, run `git switch lesson_3`. This branch already has the final
 [Dockerfile](../Dockerfile). We’ll start with a simpler version.
 
+Remember the purple bar at the top of the page? Let’s change it to teal. I’ve already changed the colors in
+[`tokens.css`](../src/assets/styles/tokens.css) on this branch. Find `--color-primary-100` and check its value. It
+should be `#00695c`. Keep the old app open in a tab so we can compare the two versions.
+
 A _Dockerfile_ tells Docker how to build an _image_. Think of it as a package with our app and everything it needs to
 run. When we run the app, Docker gives it its own space. We call it a _container_. How many images do we need for two
 environments? Let’s see :)
@@ -76,7 +80,8 @@ background.
 Why do we have two ports here? Open [the app](http://127.0.0.1:8081) and search for a city. Your browser sends a request
 to port `8081` on your computer. Docker sends it to port `4173` inside the container. That’s where Vite Preview runs.
 
-Does it work? Great! Let’s stop the container so we can use port `8081` again.
+Compare the two tabs. The bar should be teal on your computer and purple on the server. Let’s stop the container so we
+can use port `8081` again.
 
 ```sh
 docker stop preview
@@ -197,8 +202,10 @@ systemctl stop nginx
 docker run -d --restart unless-stopped --name testing -p 8080:80 weathever:1
 ```
 
-Open `http://<YOUR_SERVER_IP>:8080` and check the forecast. Does it work? Great! Let’s use the **same image** for
-production.
+Open `http://<YOUR_SERVER_IP>:8080` in a new tab. Is the bar teal? Search for Berlin and check the forecast. If you
+still see purple after a refresh, check which image `testing` uses before you go on.
+
+Everything looks good? Let’s use the **same image** for production.
 
 ```sh
 docker run -d --restart unless-stopped --name production -p 8081:80 weathever:1
@@ -206,7 +213,7 @@ docker ps
 ```
 
 Look at the output of `docker ps`. You should see two containers, `testing` and `production`. Both use `weathever:1`.
-Open `http://<YOUR_SERVER_IP>:8081` and search for the same city.
+Refresh `http://<YOUR_SERVER_IP>:8081`. The bar should turn teal here too. Search for the same city.
 
 If both environments work, disable the old Nginx service. This way it won’t start again when the server restarts.
 

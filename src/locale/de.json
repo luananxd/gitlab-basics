@@ -1,0 +1,67 @@
+{
+  "weather": {
+    "today": "Heute",
+    "noHourlyForecast": "Für diesen Tag gibt es keine weiteren Drei-Stunden-Vorhersagen.",
+    "dailyForecast": "Tagesvorhersage",
+    "hourlyForecast": "Stündliche Vorhersage",
+    "precipitation": "Niederschlag",
+    "averageTemperature": "Durchschnittstemperatur",
+    "noChartIntervals": "Für das Diagramm sind keine vollständigen Drei-Stunden-Intervalle verfügbar.",
+    "feelsLike": "Gefühlt {temperature}",
+    "wind": "Wind",
+    "sunrise": "Sonnenaufgang",
+    "sunset": "Sonnenuntergang",
+    "humidity": "Luftfeuchtigkeit",
+    "visibility": "Sichtweite",
+    "pressure": "Luftdruck",
+    "conditions": {
+      "Thunderstorm": "Gewitter",
+      "Drizzle": "Nieselregen",
+      "Rain": "Regen",
+      "Snow": "Schnee",
+      "Mist": "Dunst",
+      "Smoke": "Rauch",
+      "Haze": "Trockener Dunst",
+      "Dust": "Staub",
+      "Fog": "Nebel",
+      "Sand": "Sand",
+      "Ash": "Vulkanasche",
+      "Squall": "Sturmböe",
+      "Tornado": "Tornado",
+      "Clear": "Klarer Himmel",
+      "Clouds": "Bewölkt"
+    },
+    "loading": "Vorhersage wird geladen…",
+    "loadError": "Die Vorhersage konnte nicht geladen werden.",
+    "retry": "Erneut versuchen"
+  },
+  "settings": {
+    "title": "Wettereinstellungen",
+    "location": "Ort",
+    "searchLocation": "Stadt suchen",
+    "noLocations": "Keine passenden Städte gefunden",
+    "units": "Maßsystem",
+    "international": "International",
+    "imperial": "Imperial",
+    "language": "Sprache",
+    "searchError": "Die Städtesuche ist fehlgeschlagen."
+  },
+  "information": {
+    "help": "Hilfe",
+    "title": "Informationen",
+    "description": "Weathever ist eine einfache Wetter-App.",
+    "projectLicense": "Projektlizenz",
+    "licenseNotice": "Der Quellcode steht unter der MIT-Lizenz. Für Inhalte und Dienste Dritter gelten deren eigene Lizenzen und Bedingungen.",
+    "credits": "Quellen und Mitwirkende",
+    "font": "Schriftart",
+    "icons": "Symbole",
+    "weather": "Wetterdienst",
+    "apiTerms": "API-Dokumentation und Lizenzbedingungen",
+    "weatherNotice": "Die Wettervorhersagen und die Städtesuche werden von OpenWeather bereitgestellt.",
+    "close": "Schließen"
+  },
+  "units": {
+    "hectopascal": "hPa",
+    "uv": "UV"
+  }
+}

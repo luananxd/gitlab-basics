@@ -82,9 +82,18 @@ test('UNIT-01 · update units in the summary, lists, and chart for the selected 
   }
 });
 
+test('LANG · switch to German from the language menu', async ({ page }) => {
+  await page.route(`${openWeather}/**`, (route) => route.abort());
+  await page.goto('/');
+  await selectOption(page, 'Language', 'Deutsch');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page.getByRole('combobox', { name: 'Sprache' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Stündliche Vorhersage' })).toBeVisible();
+});
+
 for (const scenario of [
-  { languages: ['de-DE', 'fr-FR'], lang: 'fr', selected: 'Français', heading: 'Prévisions horaires' },
-  { languages: ['de-DE'], lang: 'en', selected: 'English', heading: 'Hourly Forecast' },
+  { languages: ['it-IT', 'fr-FR'], lang: 'fr', selected: 'Français', heading: 'Prévisions horaires' },
+  { languages: ['it-IT'], lang: 'en', selected: 'English', heading: 'Hourly Forecast' },
 ]) {
   test(`LANG-01 · use ${scenario.lang} on first load with browser preferences ${scenario.languages.join(', ')}`, async ({
     page,

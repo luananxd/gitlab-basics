@@ -12,6 +12,9 @@ it :)
 **On your computer**, open a terminal in the project root and run `git switch lesson_4`. We’ll use the two containers
 from the last lesson. Leave them running on the server.
 
+Let’s say we’ve just added German to Weathever. You’ll find the [translations](../src/locale/de.json) in this branch.
+Before we deploy anything, open the language menu on ports `8080` and `8081`. Can you find **Deutsch**? Not yet :)
+
 First, let’s check if you have GNU Make. Run `make --version` on Linux or `gmake --version` on macOS. If the command is
 missing, install Make with the command for your system.
 
@@ -161,9 +164,12 @@ Ready? Remove `-n` and keep any settings you changed. I’ll use the defaults.
 make deploy_test
 ```
 
-Open `http://<YOUR_SERVER_IP>:8080` and search for a city. Try another one. Does the forecast change? If something went
-wrong, run `ssh whethever "docker logs testing"` with your SSH alias. Fix the problem and run `make deploy_test` again.
-Production is still running the old version.
+Refresh `http://<YOUR_SERVER_IP>:8080`, choose **Deutsch** and search for Berlin. The heading above the chart should now
+say **Stündliche Vorhersage**. Refresh `http://<YOUR_SERVER_IP>:8081` too. Is **Deutsch** in the list there? It
+shouldn’t be. We’ve only updated test.
+
+If something went wrong, run `ssh whethever "docker logs testing"` with your SSH alias. Fix the problem and run
+`make deploy_test` again.
 
 ## Deploy the same image to production
 
@@ -203,8 +209,8 @@ used `SERVER=my_server` for test, use it here too.
 make deploy_prod
 ```
 
-Open `http://<YOUR_SERVER_IP>:8081` and try the same city search. Want to check that both containers use the same image?
-Run this command with your SSH alias.
+Refresh `http://<YOUR_SERVER_IP>:8081` and choose **Deutsch**. Do you see **Stündliche Vorhersage** in both tabs now?
+Want to check that both containers use the same image? Run this command with your SSH alias.
 
 ```sh
 ssh whethever 'docker container inspect --format "{{.Image}}" testing production'

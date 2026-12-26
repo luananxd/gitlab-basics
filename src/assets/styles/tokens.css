@@ -1,8 +1,7 @@
 :root {
-  /* Converted from the Figma sRGB palette. */
-  --color-primary-100: oklch(47.424975% 0.18617149 294.781996); /* #673ab7 */
-  --color-primary-dark-100: oklch(42.149889% 0.18343277 289.49185); /* #512da8 */
-  --color-accent-100: oklch(67.860067% 0.27730853 321.369783); /* #e040fb */
+  --color-primary-100: #00695c;
+  --color-primary-dark-100: #004d40;
+  --color-accent-100: #e76f21;
   --color-surface-main-100: oklch(100% 0 0);
   --color-surface-main-20: oklch(100% 0 0 / 0.2);
   --color-surface-secondary-100: oklch(94.610528% 0 0); /* #ededed */

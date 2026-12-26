@@ -5,7 +5,7 @@
 ![Application main page](./assets/app_preview.png)
 
 **Weathever** is the minimalistic forecast application in Material Design stylistic. It shows 5-days forecast for
-current city. The application supports 6 languages, RTL and responsive layout for mobile devices.
+current city. The application supports 7 languages, RTL and responsive layout for mobile devices.
 
 ## Startup
 
