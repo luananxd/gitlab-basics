@@ -44,13 +44,12 @@ terminal, have a look at these
 [essential CLI commands](https://www.redhat.com/en/blog/20-essential-linux-commands-every-user).
 
 You’ll need a GitLab account, [Git](https://git-scm.com/install/), [Node.js](https://nodejs.org/en/download) 24 and npm.
-Fork the course repository on GitLab, include all branches and clone your fork. Run `git switch lesson_1` in the project
-root to get the starting files. If you use `nvm`, run `nvm install` in the project root to get the version from
-[`.nvmrc`](../.nvmrc).
+Fork the course repository on GitLab with all its branches and clone your fork. You’ll find the starting files in
+`lesson_1`. If you use `nvm`, run `nvm install` in the project root to get the version from [`.nvmrc`](../.nvmrc).
 
 The [README](../README.md) explains how to install the dependencies, set up your OpenWeather API key and run the tests.
 
-For the next lesson, you’ll also need a Linux server you can connect to over SSH as root. When you’re ready, run
-`git switch lesson_2` and open `lessons/02_manual_deploy.md`.
+For the next lesson, you’ll also need a Linux server you can connect to over SSH as root. When you’re ready, open
+`lessons/02_manual_deploy.md` on the `lesson_2` branch.
 
 I promise it’ll be interesting. Let’s get started :)
