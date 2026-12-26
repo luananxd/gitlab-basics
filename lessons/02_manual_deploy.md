@@ -11,6 +11,9 @@ temperature changes during the day.
 We’ll start with a classic approach. Our fathers and their fathers before them used it to deploy applications :) We’ll
 build the app once on our computer and copy the same files to the server twice. First to test, then to production.
 
+**On your computer**, open the project folder and run `git switch lesson_2`. We won’t change the app yet. Our first task
+is to get Weathever running on both ports. See the purple bar at the top of the screenshot? Remember that color :)
+
 For this lesson, a fresh Ubuntu _VPS (Virtual Private Server)_ will do. You can choose any provider you like. You’ll
 need the server’s IP address and SSH access as `root`. We’ll replace the Nginx configuration, so use a separate server
 for the course. You don’t need a domain name.
@@ -113,9 +116,8 @@ cp -n /etc/nginx/nginx.conf /etc/nginx/nginx.conf.backup
 nano /etc/nginx/nginx.conf
 ```
 
-Replace the contents of the file with [nginx.old.conf](../nginx.old.conf) from the course repository. The name will make
-more sense in the next lesson :) If you’re using Fedora or Arch Linux, keep the `user` directive from your original
-configuration in place of `user www-data;`.
+Replace the contents of the file with `nginx.conf` from the `lesson_2` branch. If you’re using Fedora or Arch Linux,
+keep the `user` directive from your original configuration in place of `user www-data;`.
 
 Save the file and run:
 
@@ -181,8 +183,8 @@ scp -r dist/* whethever:/usr/share/nginx/test/
 The first command creates the test directory on the server if it doesn’t exist. The second copies the contents of
 `dist/` into it. Notice how we ran `mkdir` on the server without leaving our local terminal?
 
-Open `http://<YOUR_SERVER_IP>:8080` in your browser. Search for a city, select it and check that the forecast updates.
-If something goes wrong, we can still fix it without touching production.
+Open `http://<YOUR_SERVER_IP>:8080` in your browser. See Weathever? Search for Berlin, select it and check the forecast.
+Now open `http://<YOUR_SERVER_IP>:8081` in another tab. On a fresh server, you won’t see Weathever there yet. Why?
 
 ### Deploy to production
 
@@ -194,8 +196,8 @@ ssh whethever "mkdir -p /usr/share/nginx/prod"
 scp -r dist/* whethever:/usr/share/nginx/prod/
 ```
 
-Open `http://<YOUR_SERVER_IP>:8081` and try the same city search. Congratulations, you’ve finished your first
-deployment!
+Refresh the tab on port `8081` and search for Berlin again. Can you see the forecast in both tabs? Congratulations,
+you’ve finished your first deployment!
 
 ## Conclusion
 
