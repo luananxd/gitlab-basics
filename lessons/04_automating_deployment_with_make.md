@@ -85,6 +85,12 @@ we’ll send to the server. We use `$(IMAGE)` to read its value.
 Why the question mark in `?=`? It sets a default value. If your server uses ARM, you can pass `PLATFORM=linux/arm64`
 when you run Make. You can also use your own SSH alias.
 
+We can also change the image tag for one build without editing the Makefile.
+
+```sh
+make build_image IMAGE=weathever:42
+```
+
 Now look at `build_image: code_quality`. Make runs `code_quality` before it builds the image. We call `code_quality` a
 _prerequisite_ of `build_image`. If a test fails, Make stops here.
 
