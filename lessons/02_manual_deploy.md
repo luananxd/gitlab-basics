@@ -204,4 +204,5 @@ you’ve finished your first deployment!
 Now imagine I’ve just fixed a typo. Which of these commands do I have to run again? And what happens if I delete a file
 from the project? Will `scp` delete it from the server too?
 
-In the next lesson, we’ll see how Docker can help us package the app and its Nginx configuration together.
+In the next lesson, we’ll use Docker to package the app and its Nginx configuration together. You’ll find
+`lessons/03_containerizing_the_application.md` on the `lesson_3` branch.
